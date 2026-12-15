@@ -1,5 +1,5 @@
 // Service Worker: hält die App offline verfügbar (Cache zuerst, dann Netz).
-const CACHE = 'ds-emulator-v1';
+const CACHE = 'ds-emulator-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

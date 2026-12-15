@@ -30,8 +30,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 
 <style>
 #dev{height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"bar" "scr" "pad";touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.bar{grid-area:bar;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px 4px}
-.sh{width:clamp(70px,22vw,120px);height:38px;border-radius:14px 14px 8px 8px;background:var(--key);color:var(--kink);display:grid;place-items:center;font-weight:700;font-size:16px;box-shadow:0 3px 0 var(--shell2)}
+.bar{grid-area:bar;display:flex;justify-content:center;align-items:center;padding:6px 10px 2px}
+.sh{width:calc(var(--k) * .8);height:40px;border-radius:16px 16px 8px 8px;background:var(--key);color:var(--kink);display:grid;place-items:center;font-weight:700;font-size:17px;box-shadow:0 3px 0 var(--shell2)}
 .mid{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px}
 .ttl{display:grid;line-height:1.15;text-align:left;overflow:hidden}
 .ttl b{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -41,17 +41,16 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 </style>
 <main id="dev">
   <header class="bar">
-    <div class="sh k" data-k="l">L</div>
     <div class="mid">
       <button id="menuBtn" type="button" aria-label="Menü öffnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <div class="ttl"><b id="gName">DS-Emulator</b><small id="stat">Emulator lädt …</small></div>
     </div>
-    <div class="sh k" data-k="r">R</div>
   </header>
 
 <style>
-#screens{grid-area:scr;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:8px}
-.scr{position:relative;width:var(--w,256px);aspect-ratio:4/3;background:#000;border-radius:3px;box-shadow:0 0 0 6px var(--bez),0 0 0 7px var(--line)}
+#screens{grid-area:scr;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:8px}
+#s0{width:var(--wt,256px)}#s1{width:var(--wb,256px)}
+.scr{position:relative;aspect-ratio:4/3;background:#000;border-radius:3px;box-shadow:0 0 0 6px var(--bez),0 0 0 7px var(--line)}
 .scr canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .px .scr canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 .idle{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;padding:10px;text-align:center;background:#0d1030;color:#eef0ff}
@@ -86,7 +85,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
   </section>
 
 <style>
-#pad{grid-area:pad;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;padding:6px 14px 16px}
+#pad{grid-area:pad;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"l cn r" "dp mc ab";align-items:center;column-gap:6px;row-gap:12px;padding:4px 14px 14px}
+.shl{grid-area:l;justify-self:start}.shr{grid-area:r;justify-self:end}.dp{grid-area:dp}.ab{grid-area:ab}.cn{grid-area:cn}.mc{grid-area:mc;justify-self:center}
 .dp{position:relative;width:var(--k);height:var(--k)}
 .dp i{position:absolute;background:var(--pad);display:block}
 .dp .u,.dp .d{left:33%;width:34%;height:35%}
@@ -103,7 +103,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .ab .k{position:absolute;width:37%;height:37%;border-radius:50%;background:var(--key);color:var(--kink);display:grid;place-items:center;font-weight:700;font-size:clamp(16px,4.6vmin,21px);box-shadow:0 3px 0 var(--shell2)}
 .ab [data-k=x]{left:31.5%;top:0}.ab [data-k=b]{left:31.5%;bottom:0}.ab [data-k=y]{left:0;top:31.5%}.ab [data-k=a]{right:0;top:31.5%}
 .k.on{background:var(--acc)!important;color:#fff!important;transform:translateY(2px);box-shadow:0 1px 0 var(--shell2)!important}
-.cn{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:10px 12px}
+.cn{display:flex;justify-content:center;align-items:flex-start;gap:12px}
 .sm{display:grid;justify-items:center;gap:4px;font-size:13px;opacity:.9}
 .sm .k{width:54px;height:20px;border-radius:999px;background:var(--pad);box-shadow:0 2px 0 var(--shell2)}
 .sm .k.mic{width:30px;height:30px;display:grid;place-items:center;color:#c9cdf0}
@@ -111,19 +111,23 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .wide #dev{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"bar bar bar" "lft scr rgt"}
 .wide #pad{display:contents}
 .wide .dp{grid-area:lft;justify-self:center;align-self:center}
-.wide .ab{grid-area:rgt;justify-self:center;align-self:center;transform:translateY(-34px)}
-.wide .cn{grid-area:rgt;justify-self:center;align-self:center;transform:translateY(calc(var(--k) / 2 + 30px))}
+.wide .ab{grid-area:rgt;justify-self:center;align-self:center}
+.wide .shl,.wide .shr{align-self:center;justify-self:center;transform:translateY(calc(-1 * (var(--k) / 2 + 44px)))}
+.wide .shl{grid-area:lft}.wide .shr{grid-area:rgt}
+.wide .cn,.wide .mc{align-self:center;justify-self:center;transform:translateY(calc(var(--k) / 2 + 40px))}
+.wide .cn{grid-area:rgt}.wide .mc{grid-area:lft}
 .side #screens{flex-direction:row}
-.nopad #pad,.nopad .sh{visibility:hidden}
 .nopad #pad{display:none}
 </style>
   <section id="pad" aria-label="Bildschirmtasten">
-    <div class="dp" id="dpad"><i class="u"></i><i class="l"></i><i class="c"></i><i class="r"></i><i class="d"></i></div>
+    <div class="sh k shl" data-k="l">L</div>
     <div class="cn">
       <div class="sm"><div class="k" data-k="select"></div>Select</div>
       <div class="sm"><div class="k" data-k="start"></div>Start</div>
-      <div class="sm"><div class="k mic" data-k="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>Pusten</div>
     </div>
+    <div class="sh k shr" data-k="r">R</div>
+    <div class="dp" id="dpad"><i class="u"></i><i class="l"></i><i class="c"></i><i class="r"></i><i class="d"></i></div>
+    <div class="sm mc"><div class="k mic" data-k="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>Pusten</div>
     <div class="ab"><div class="k" data-k="x">X</div><div class="k" data-k="y">Y</div><div class="k" data-k="a">A</div><div class="k" data-k="b">B</div></div>
   </section>
 </main>
@@ -161,6 +165,7 @@ summary{cursor:pointer;font-size:14px;padding:6px 0}
     <p class="tip">Kein Ton? Den Stummschalter am iPhone ausschalten und einmal auf den Bildschirm tippen.</p>
     <button class="row" type="button" data-opt="turbo" aria-pressed="false">Turbo (3-fache Geschwindigkeit)<span class="sw"></span></button>
     <button class="row" type="button" data-opt="swap" aria-pressed="false">Bildschirme tauschen<span class="sw"></span></button>
+    <button class="row" type="button" data-opt="bigTop" aria-pressed="true">Oberer Bildschirm größer<span class="sw"></span></button>
     <button class="row" type="button" data-opt="sharp" aria-pressed="false">Scharfe Pixel<span class="sw"></span></button>
     <button class="row" type="button" data-opt="pad" aria-pressed="true">Bildschirmtasten<span class="sw"></span></button>
     <h3>Spielstand</h3>
@@ -582,7 +587,7 @@ const COOKIE = '|-DESMUME SAVE-|';
 const SAVE_TYPES = {512: [1, 1], 8192: [2, 2], 32768: [4, 2], 65536: [3, 2], 262144: [5, 3], 524288: [6, 3], 1048576: [7, 3], 2097152: [8, 3], 4194304: [9, 3], 8388608: [10, 3], 16777216: [11, 3], 33554432: [12, 3], 67108864: [13, 3]};
 
 // ---------- settings ----------
-const cfg = {sound: true, turbo: false, swap: false, sharp: false, pad: true};
+const cfg = {sound: true, turbo: false, swap: false, sharp: false, pad: true, bigTop: true};
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('dsemu-cfg') || '{}')); } catch (e) {}
 const saveCfg = () => { try { localStorage.setItem('dsemu-cfg', JSON.stringify(cfg)); } catch (e) {} };
 
@@ -620,12 +625,15 @@ function fit() {
   const side = cfg.pad ? $('#dpad').offsetWidth + 44 : 0;
   const W = (wide ? innerWidth - 2 * side : b.clientWidth) - 28;
   const H = b.clientHeight - 36;
-  const stacked = Math.min(W, (H - 24) / 1.5);
-  const sideBySide = wide ? Math.min((W - 24) / 2, H / 0.75) : 0;
-  const useSide = sideBySide > stacked * 1.2;
+  const g = 20, r = cfg.bigTop ? 0.62 : 1; // r: kleinste Breite des unteren Bildschirms im Verhältnis zum oberen
+  const tS = Math.min(W, (H - g) / (0.75 * (1 + r)));
+  const bS = Math.min(W, tS, (H - g) / 0.75 - tS);
+  const tR = wide ? Math.min(H / 0.75, (W - g) / (1 + r)) : 0;
+  const bR = wide ? Math.min(H / 0.75, tR, W - g - tR) : 0;
+  const useSide = wide && tR + bR > (tS + bS) * 1.2;
   root.classList.toggle('side', useSide);
-  const w = Math.max(120, Math.floor(useSide ? sideBySide : stacked));
-  root.style.setProperty('--w', w + 'px');
+  root.style.setProperty('--wt', Math.max(120, Math.floor(useSide ? tR : tS)) + 'px');
+  root.style.setProperty('--wb', Math.max(120, Math.floor(useSide ? bR : bS)) + 'px');
 }
 const ro = new ResizeObserver(() => fit());
 ro.observe($('#screens'));
