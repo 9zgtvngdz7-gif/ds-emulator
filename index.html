@@ -72,6 +72,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
         <p id="loadTxt">Emulator lädt …</p>
         <div class="bar2"><i id="loadBar"></i></div>
       </div>
+      <div class="pill"><button type="button" id="pMenu" aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button type="button" id="pPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button><button type="button" id="pLayout">Layout 1/2</button></div>
     </div>
     <div class="scr" id="s1">
       <canvas id="cv1" width="256" height="192"></canvas>
@@ -81,6 +82,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
         <p>.nds oder .zip – dein Spiel bleibt auf deinem Gerät.</p>
         <p class="hid" id="a2hs">Tipp: In Safari auf Teilen und dann „Zum Home-Bildschirm“ tippen – dann läuft der Emulator als App, auch offline.</p>
       </div>
+      <div class="k ovl" data-k="l">L</div><div class="k ovr" data-k="r">R</div>
     </div>
   </section>
 
@@ -117,7 +119,37 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .wide .cn,.wide .mc{align-self:center;justify-self:center;transform:translateY(calc(var(--k) / 2 + 40px))}
 .wide .cn{grid-area:rgt}.wide .mc{grid-area:lft}
 .side #screens{flex-direction:row}
-.nopad #pad{display:none}
+.nopad #pad,.nopad .ovl,.nopad .ovr{display:none!important}
+.pill,.ovl,.ovr,.ce{display:none}
+.L1 body,.L1 #dev{background:#000}
+.L1 .scr{box-shadow:none;border-radius:0}
+.L1 #screens{gap:0;padding:0}
+.L1 .idle{background:#0b0b10}
+.L1 .k{background:transparent;color:#fff;box-shadow:none;border:2px solid rgba(255,255,255,.9);font-family:system-ui,-apple-system,sans-serif;font-weight:300}
+.L1 .k.on{background:rgba(255,255,255,.3)!important;color:#fff!important;transform:none;box-shadow:none!important}
+.L1 .ab .k{font-size:clamp(26px,8vmin,36px)}
+.L1 .sh{border-radius:10px;font-size:24px}
+.L1 .dp{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M34 1.5H66V34H98.5V66H66V98.5H34V66H1.5V34H34Z' fill='none' stroke='white' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.L1 .dp i{background:transparent}
+.L1 .dp i.on{background:rgba(255,255,255,.3)}
+.L1 .dp .u::after,.L1 .dp .u.on::after{border-bottom-color:#fff}.L1 .dp .d::after,.L1 .dp .d.on::after{border-top-color:#fff}
+.L1 .dp .l::after,.L1 .dp .l.on::after{border-right-color:#fff}.L1 .dp .r::after,.L1 .dp .r.on::after{border-left-color:#fff}
+.L1 #menuBtn{background:transparent;border:2px solid rgba(255,255,255,.9)}
+.L1 .pill{display:flex;position:absolute;top:0;right:0;z-index:3;align-items:center;background:rgba(0,0,0,.72);padding:0 4px;border-bottom-left-radius:8px}
+.pill button{background:none;border:0;color:#fff;min-height:36px;min-width:36px;padding:0 8px;font:400 15px/1 system-ui,-apple-system,sans-serif;display:grid;place-items:center}
+.pill svg{width:18px;height:18px}
+.p1 .ovl,.p1 .ovr{display:grid;place-items:center;position:absolute;bottom:-12px;z-index:2;width:50px;height:30px;border-radius:9px;font-size:24px;background:rgba(0,0,0,.38)}
+.p1 .ovl{left:14px}.p1 .ovr{right:14px}
+.p1 .bar,.p1 .shl,.p1 .shr,.p1 .cn,.p1 .mc{display:none}
+.p1 #dev{grid-template-rows:auto minmax(0,1fr);grid-template-areas:"scr" "pad"}
+.p1 #pad{grid-template-areas:"dp ce ab";align-content:center;padding:18px 14px 10px}
+.p1 .ce{display:grid;grid-area:ce;justify-items:center;gap:8px}
+.ce2{display:flex;gap:10px}
+.ce .ic{width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:transparent;color:#fff;display:grid;place-items:center;padding:0}
+.ce .ic svg{width:19px;height:19px}
+.ce .ss{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:500;letter-spacing:.02em}
+#cTurbo[aria-pressed=true]{background:rgba(255,255,255,.3)}
+
 </style>
   <section id="pad" aria-label="Bildschirmtasten">
     <div class="sh k shl" data-k="l">L</div>
@@ -128,6 +160,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
     <div class="sh k shr" data-k="r">R</div>
     <div class="dp" id="dpad"><i class="u"></i><i class="l"></i><i class="c"></i><i class="r"></i><i class="d"></i></div>
     <div class="sm mc"><div class="k mic" data-k="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>Pusten</div>
+    <div class="ce">
+      <button type="button" class="ic" id="cMenu" aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 7.5h11a4.5 4.5 0 0 1 4.3 5.8l-.6 2a3 3 0 0 1-5 1.2l-1.7-1.7h-5l-1.7 1.7a3 3 0 0 1-5-1.2l-.6-2a4.5 4.5 0 0 1 4.3-5.8z"/><path d="M7.5 10.5v3M6 12h3"/><circle cx="15.5" cy="11" r=".6" fill="currentColor"/><circle cx="17.5" cy="13" r=".6" fill="currentColor"/></svg></button>
+      <div class="ce2"><div class="k ic" data-k="mic" aria-label="Pusten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><button type="button" class="ic" id="cTurbo" aria-label="Turbo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6.5l8.5 5.5L3 17.5zM12.5 6.5l8.5 5.5-8.5 5.5z"/></svg></button></div>
+      <div class="ce2"><div class="k ss" data-k="select">SELECT</div><div class="k ss" data-k="start">START</div></div>
+    </div>
     <div class="ab"><div class="k" data-k="x">X</div><div class="k" data-k="y">Y</div><div class="k" data-k="a">A</div><div class="k" data-k="b">B</div></div>
   </section>
 </main>
@@ -165,7 +202,8 @@ summary{cursor:pointer;font-size:14px;padding:6px 0}
     <p class="tip">Kein Ton? Den Stummschalter am iPhone ausschalten und einmal auf den Bildschirm tippen.</p>
     <button class="row" type="button" data-opt="turbo" aria-pressed="false">Turbo (3-fache Geschwindigkeit)<span class="sw"></span></button>
     <button class="row" type="button" data-opt="swap" aria-pressed="false">Bildschirme tauschen<span class="sw"></span></button>
-    <button class="row" type="button" data-opt="bigTop" aria-pressed="true">Oberer Bildschirm größer<span class="sw"></span></button>
+    <button class="row" type="button" data-opt="layout1" aria-pressed="true">Layout 1: schwarz, randlose Bildschirme<span class="sw"></span></button>
+    <button class="row" type="button" data-opt="bigTop" aria-pressed="true">Oberer Bildschirm größer (Layout 2)<span class="sw"></span></button>
     <button class="row" type="button" data-opt="sharp" aria-pressed="false">Scharfe Pixel<span class="sw"></span></button>
     <button class="row" type="button" data-opt="pad" aria-pressed="true">Bildschirmtasten<span class="sw"></span></button>
     <h3>Spielstand</h3>
@@ -587,7 +625,7 @@ const COOKIE = '|-DESMUME SAVE-|';
 const SAVE_TYPES = {512: [1, 1], 8192: [2, 2], 32768: [4, 2], 65536: [3, 2], 262144: [5, 3], 524288: [6, 3], 1048576: [7, 3], 2097152: [8, 3], 4194304: [9, 3], 8388608: [10, 3], 16777216: [11, 3], 33554432: [12, 3], 67108864: [13, 3]};
 
 // ---------- settings ----------
-const cfg = {sound: true, turbo: false, swap: false, sharp: false, pad: true, bigTop: true};
+const cfg = {sound: true, turbo: false, swap: false, sharp: false, pad: true, bigTop: true, layout1: true};
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('dsemu-cfg') || '{}')); } catch (e) {}
 const saveCfg = () => { try { localStorage.setItem('dsemu-cfg', JSON.stringify(cfg)); } catch (e) {} };
 
@@ -616,11 +654,26 @@ function applyCfg() {
   root.classList.toggle('nopad', !cfg.pad);
   document.querySelectorAll('[data-opt]').forEach((b) => b.setAttribute('aria-pressed', String(!!cfg[b.dataset.opt])));
   if (gainNode) gainNode.gain.value = cfg.sound ? 1 : 0;
+  $('#cTurbo').setAttribute('aria-pressed', String(!!cfg.turbo));
+  $('#pLayout').textContent = cfg.layout1 ? 'Layout 1/2' : 'Layout 2/2';
   fit();
 }
 function fit() {
   const wide = innerWidth > innerHeight * 1.15 && innerWidth >= 560;
   root.classList.toggle('wide', wide);
+  const p1 = !!cfg.layout1 && !wide;
+  root.classList.toggle('L1', !!cfg.layout1);
+  root.classList.toggle('p1', p1);
+  if (p1) {
+    const d = $('#dev'), cs = getComputedStyle(d);
+    const dw = d.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const dh = d.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const padMin = cfg.pad ? Math.max($('#dpad').offsetWidth, 136) + 30 : 0;
+    const w = Math.max(120, Math.floor(Math.min(dw, (dh - padMin) / 1.5)));
+    root.classList.remove('side');
+    root.style.setProperty('--wt', w + 'px'); root.style.setProperty('--wb', w + 'px');
+    return;
+  }
   const b = $('#screens');
   const side = cfg.pad ? $('#dpad').offsetWidth + 44 : 0;
   const W = (wide ? innerWidth - 2 * side : b.clientWidth) - 28;
@@ -932,9 +985,9 @@ document.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   unlockAudio();
   let kind = null;
-  if (loaded && inRect(e.clientX, e.clientY, touchCv().getBoundingClientRect())) kind = 'screen';
-  else if (e.target.closest('#dpad')) kind = 'dpad';
+  if (e.target.closest('#dpad')) kind = 'dpad';
   else if (e.target.closest('[data-k]')) kind = 'btn';
+  else if (loaded && inRect(e.clientX, e.clientY, touchCv().getBoundingClientRect())) kind = 'screen';
   if (!kind) return;
   e.preventDefault();
   try { e.target.releasePointerCapture && e.target.hasPointerCapture(e.pointerId) && e.target.releasePointerCapture(e.pointerId); } catch (er) {}
@@ -961,7 +1014,7 @@ function onKey(e) {
   if (menuOpen) return;
   if (down) unlockAudio();
   if (e.code === 'Space') { holdTurbo = down; e.preventDefault(); return; }
-  if (e.code === 'KeyP' && down && loaded) { paused = !paused; updatePauseBtn(); setStat(paused ? 'Pausiert' : '…'); return; }
+  if (e.code === 'KeyP' && down && loaded) { paused = !paused; acc = 0; last = performance.now(); updatePauseBtn(); setStat(paused ? 'Pausiert' : '…'); return; }
   const k = KEYMAP[e.code]; if (!k || !loaded) return;
   if (e.code === 'Enter' && document.activeElement && document.activeElement.tagName === 'BUTTON') return;
   e.preventDefault();
@@ -989,6 +1042,8 @@ function pollGamepad() {
 
 // ---------- menu ----------
 function updatePauseBtn() {
+  $('#pPause').innerHTML = paused ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+  $('#pPause').setAttribute('aria-label', paused ? 'Weiter' : 'Pause');
   const b = $('#mPause');
   b.textContent = !loaded ? 'Spiel öffnen' : paused ? 'Weiterspielen (pausiert)' : 'Weiterspielen';
   $('#mReset').disabled = !loaded; $('#mImp').disabled = !loaded;
@@ -997,9 +1052,14 @@ function updatePauseBtn() {
 function openMenu() { menuOpen = true; updatePauseBtn(); $('#sheet').classList.remove('hid'); $('#mClose').focus(); }
 function closeMenu() { menuOpen = false; $('#sheet').classList.add('hid'); acc = 0; last = performance.now(); }
 $('#menuBtn').addEventListener('click', () => { unlockAudio(); openMenu(); });
+$('#pMenu').addEventListener('click', () => { unlockAudio(); openMenu(); });
+$('#cMenu').addEventListener('click', () => { unlockAudio(); openMenu(); });
+$('#pPause').addEventListener('click', () => { if (!loaded) return; paused = !paused; acc = 0; last = performance.now(); updatePauseBtn(); });
+$('#pLayout').addEventListener('click', () => { cfg.layout1 = !cfg.layout1; saveCfg(); applyCfg(); });
+$('#cTurbo').addEventListener('click', () => { cfg.turbo = !cfg.turbo; saveCfg(); applyCfg(); });
 $('#mClose').addEventListener('click', closeMenu);
 $('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') closeMenu(); });
-$('#mPause').addEventListener('click', () => { if (!loaded) { closeMenu(); $('#romIn').click(); return; } paused = false; closeMenu(); });
+$('#mPause').addEventListener('click', () => { if (!loaded) { closeMenu(); $('#romIn').click(); return; } paused = false; updatePauseBtn(); closeMenu(); });
 $('#mOpen').addEventListener('click', () => { closeMenu(); $('#romIn').click(); });
 $('#mReset').addEventListener('click', () => { if (!loaded) return; closeMenu(); restartCurrent('Neu gestartet'); });
 document.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', () => {
