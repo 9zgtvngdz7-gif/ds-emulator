@@ -52,7 +52,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 #s0{width:var(--wt,256px)}#s1{width:var(--wb,256px)}
 .scr{position:relative;aspect-ratio:4/3;background:#000;border-radius:3px;box-shadow:0 0 0 6px var(--bez),0 0 0 7px var(--line)}
 .scr canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.px .scr canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 .idle{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;padding:10px;text-align:center;background:#0d1030;color:#eef0ff}
 .idle h1{margin:0;font-size:clamp(22px,7vw,34px);line-height:1.05;font-weight:700;letter-spacing:-.01em}
 .idle h1 span{color:var(--acc)}
@@ -204,7 +203,7 @@ summary{cursor:pointer;font-size:14px;padding:6px 0}
     <button class="row" type="button" data-opt="swap" aria-pressed="false">Bildschirme tauschen<span class="sw"></span></button>
     <button class="row" type="button" data-opt="layout1" aria-pressed="true">Layout 1: schwarz, randlose Bildschirme<span class="sw"></span></button>
     <button class="row" type="button" data-opt="bigTop" aria-pressed="true">Oberer Bildschirm größer (Layout 2)<span class="sw"></span></button>
-    <button class="row" type="button" data-opt="sharp" aria-pressed="false">Scharfe Pixel<span class="sw"></span></button>
+    <button class="row" type="button" data-opt="smooth" aria-pressed="false">Weichzeichnen (statt scharfer Pixel)<span class="sw"></span></button>
     <button class="row" type="button" data-opt="pad" aria-pressed="true">Bildschirmtasten<span class="sw"></span></button>
     <h3>Spielstand</h3>
     <p>Speichere im Spiel wie gewohnt – der Spielstand wird danach automatisch in diesem Browser gesichert.</p>
@@ -641,6 +640,30 @@ let stylusDown = false, stylusFrames = 0;
 let downloads = null;
 const cv = [$('#cv0'), $('#cv1')];
 const cx = cv.map((c) => c.getContext('2d', {alpha: false}));
+// Scharfe Darstellung: Bild ganzzahlig mit harten Kanten vergrößern, den Rest glättet der Browser.
+const src = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = 256; c.height = 192; return c; });
+const sx = src.map((c) => c.getContext('2d', {alpha: false}));
+const scaleN = [1, 1];
+function blit(i, img) {
+  if (scaleN[i] === 1) { cx[i].putImageData(img, 0, 0); return; }
+  sx[i].putImageData(img, 0, 0);
+  cx[i].imageSmoothingEnabled = false;
+  cx[i].drawImage(src[i], 0, 0, cv[i].width, cv[i].height);
+}
+function drawScreens() {
+  if (!FB[0]) return;
+  const top = cfg.swap ? 1 : 0;
+  blit(0, FB[top]); blit(1, FB[1 - top]);
+}
+function sizeCanvases() {
+  const dpr = window.devicePixelRatio || 1;
+  let changed = false;
+  for (let i = 0; i < 2; i++) {
+    const n = cfg.smooth ? 1 : Math.max(1, Math.min(8, Math.ceil(cv[i].getBoundingClientRect().width * dpr / 256)));
+    if (n !== scaleN[i]) { scaleN[i] = n; cv[i].width = 256 * n; cv[i].height = 192 * n; changed = true; }
+  }
+  if (changed && loaded) drawScreens();
+}
 
 // ---------- ui helpers ----------
 let toastT = 0;
@@ -650,7 +673,6 @@ function toast(msg, ms = 2200) {
 }
 function setStat(s) { $('#stat').textContent = s; }
 function applyCfg() {
-  root.classList.toggle('px', cfg.sharp);
   root.classList.toggle('nopad', !cfg.pad);
   document.querySelectorAll('[data-opt]').forEach((b) => b.setAttribute('aria-pressed', String(!!cfg[b.dataset.opt])));
   if (gainNode) gainNode.gain.value = cfg.sound ? 1 : 0;
@@ -672,6 +694,7 @@ function fit() {
     const w = Math.max(120, Math.floor(Math.min(dw, (dh - padMin) / 1.5)));
     root.classList.remove('side');
     root.style.setProperty('--wt', w + 'px'); root.style.setProperty('--wb', w + 'px');
+    sizeCanvases();
     return;
   }
   const b = $('#screens');
@@ -687,6 +710,7 @@ function fit() {
   root.classList.toggle('side', useSide);
   root.style.setProperty('--wt', Math.max(120, Math.floor(useSide ? tR : tS)) + 'px');
   root.style.setProperty('--wb', Math.max(120, Math.floor(useSide ? bR : bS)) + 'px');
+  sizeCanvases();
 }
 const ro = new ResizeObserver(() => fit());
 ro.observe($('#screens'));
@@ -932,9 +956,7 @@ function loop(t) {
   }
   frames += n;
   if (touched) { stylusFrames += n; if (!stylusDown && stylusFrames >= 2) touched = 0; }
-  const top = cfg.swap ? 1 : 0;
-  cx[0].putImageData(FB[top], 0, 0);
-  cx[1].putImageData(FB[1 - top], 0, 0);
+  drawScreens();
   if (t - fpsT > 1000) { setStat(Math.round(frames * 1000 / (t - fpsT)) + ' fps' + (turbo ? ' · Turbo' : '')); frames = 0; fpsT = t; }
 }
 requestAnimationFrame(loop);
