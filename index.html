@@ -52,6 +52,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 #s0{width:var(--wt,256px)}#s1{width:var(--wb,256px)}
 .scr{position:relative;aspect-ratio:4/3;background:#000;border-radius:3px;box-shadow:0 0 0 6px var(--bez),0 0 0 7px var(--line)}
 .scr canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scr canvas.gl{display:none;pointer-events:none}.xbr .scr canvas.gl{display:block}.xbr .scr canvas.c2{visibility:hidden}
 .idle{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;padding:10px;text-align:center;background:#0d1030;color:#eef0ff}
 .idle h1{margin:0;font-size:clamp(22px,7vw,34px);line-height:1.05;font-weight:700;letter-spacing:-.01em}
 .idle h1 span{color:var(--acc)}
@@ -65,7 +66,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 </style>
   <section id="screens">
     <div class="scr" id="s0">
-      <canvas id="cv0" width="256" height="192"></canvas>
+      <canvas id="cv0" class="c2" width="256" height="192"></canvas><canvas id="gv0" class="gl" width="256" height="192"></canvas>
       <div class="idle" id="idleTop">
         <h1>DS<span>-</span>Emulator</h1>
         <p id="loadTxt">Emulator lädt …</p>
@@ -74,7 +75,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
       <div class="pill"><button type="button" id="pMenu" aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button type="button" id="pPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button><button type="button" id="pLayout">Layout 1/2</button></div>
     </div>
     <div class="scr" id="s1">
-      <canvas id="cv1" width="256" height="192"></canvas>
+      <canvas id="cv1" class="c2" width="256" height="192"></canvas><canvas id="gv1" class="gl" width="256" height="192"></canvas>
       <div class="idle" id="idleBot">
         <button class="cta" id="openBtn" type="button" disabled>Spiel öffnen</button>
         <button class="ghost hid" id="lastBtn" type="button"></button>
@@ -184,6 +185,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .pnl p,.pnl li{font-size:14px;opacity:.88;margin:6px 0}
 .pnl ul{margin:6px 0;padding-left:18px}
 .pnl a{color:#fff}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:rgba(255,255,255,.08);border-radius:12px;padding:4px;margin-top:6px}
+.seg button{border:0;background:none;border-radius:9px;min-height:42px;font-size:14px;line-height:1.2;padding:4px}
+.seg button[aria-pressed=true]{background:var(--acc);font-weight:700}
 kbd{font:inherit;font-weight:700;background:rgba(255,255,255,.14);border-radius:5px;padding:0 5px}
 #toast{position:fixed;left:50%;bottom:22px;z-index:40;transform:translate(-50%,20px);opacity:0;background:#0b0e2a;color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;max-width:calc(100% - 32px);text-align:center;transition:opacity .2s,transform .2s;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -203,8 +207,10 @@ summary{cursor:pointer;font-size:14px;padding:6px 0}
     <button class="row" type="button" data-opt="swap" aria-pressed="false">Bildschirme tauschen<span class="sw"></span></button>
     <button class="row" type="button" data-opt="layout1" aria-pressed="true">Layout 1: schwarz, randlose Bildschirme<span class="sw"></span></button>
     <button class="row" type="button" data-opt="bigTop" aria-pressed="true">Oberer Bildschirm größer (Layout 2)<span class="sw"></span></button>
-    <button class="row" type="button" data-opt="smooth" aria-pressed="false">Weichzeichnen (statt scharfer Pixel)<span class="sw"></span></button>
     <button class="row" type="button" data-opt="pad" aria-pressed="true">Bildschirmtasten<span class="sw"></span></button>
+    <h3>Bilddarstellung</h3>
+    <div class="seg" role="group" aria-label="Bilddarstellung"><button type="button" data-render="sharp" aria-pressed="true">Scharfe Pixel</button><button type="button" data-render="smooth" aria-pressed="false">Weich</button><button type="button" data-render="xbr" aria-pressed="false">Upscaling (xBR)</button></div>
+    <p>Upscaling glättet Treppenkanten mit dem xBR-Filter von Hyllian und braucht etwas mehr Akku.</p>
     <h3>Spielstand</h3>
     <p>Speichere im Spiel wie gewohnt – der Spielstand wird danach automatisch in diesem Browser gesichert.</p>
     <button class="row" id="mExp" type="button">Spielstand exportieren (.zip)</button>
@@ -212,7 +218,7 @@ summary{cursor:pointer;font-size:14px;padding:6px 0}
     <h3>Tastatur und Gamepad</h3>
     <p><kbd>Pfeile</kbd> Steuerkreuz · <kbd>X</kbd> A · <kbd>Y</kbd>/<kbd>Z</kbd> B · <kbd>S</kbd> X · <kbd>A</kbd> Y · <kbd>Q</kbd> L · <kbd>W</kbd> R · <kbd>Enter</kbd> Start · <kbd>Shift</kbd> Select · <kbd>Leertaste</kbd> Turbo halten · <kbd>Esc</kbd> Menü. Der untere Bildschirm reagiert auf Maus und Finger. Gamepads werden automatisch erkannt.</p>
     <h3>Über</h3>
-    <p>Die Emulation übernimmt <a href="https://github.com/TASEmulators/desmume">DeSmuME</a> (GPLv2) als WebAssembly-Port von <a href="https://github.com/44670/desmume-wasm">desmume-wasm</a>, eingebettet über <a href="https://github.com/js-emulators/desmond">Desmond</a>. Den vollständigen Lizenztext findest du unten. Diese Offline-Version läuft komplett aus dieser einen Datei, ohne Internet. Spiele sind nicht enthalten – nutze nur Dateien, die du selbst besitzt.</p>
+    <p>Die Emulation übernimmt <a href="https://github.com/TASEmulators/desmume">DeSmuME</a> (GPLv2) als WebAssembly-Port von <a href="https://github.com/44670/desmume-wasm">desmume-wasm</a>, eingebettet über <a href="https://github.com/js-emulators/desmond">Desmond</a>. Upscaling: <a href="https://github.com/libretro/glsl-shaders">xBR-lv2-Shader</a> von Hyllian (MIT-Lizenz). Den vollständigen Lizenztext findest du unten. Diese Offline-Version läuft komplett aus dieser einen Datei, ohne Internet. Spiele sind nicht enthalten – nutze nur Dateien, die du selbst besitzt.</p>
     <details><summary>Lizenztext (GNU GPL Version 2)</summary><pre class="lic">                    GNU GENERAL PUBLIC LICENSE
                        Version 2, June 1991
 
@@ -626,13 +632,14 @@ const SAVE_TYPES = {512: [1, 1], 8192: [2, 2], 32768: [4, 2], 65536: [3, 2], 262
 // ---------- settings ----------
 const cfg = {sound: true, turbo: false, swap: false, sharp: false, pad: true, bigTop: true, layout1: true};
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('dsemu-cfg') || '{}')); } catch (e) {}
+if (!['sharp', 'smooth', 'xbr'].includes(cfg.render)) cfg.render = cfg.smooth ? 'smooth' : 'sharp';
 const saveCfg = () => { try { localStorage.setItem('dsemu-cfg', JSON.stringify(cfg)); } catch (e) {} };
 
 // ---------- state ----------
 let M = null, ready = false, loaded = false, paused = false, menuOpen = false;
 let readyResolve; const readyP = new Promise((r) => (readyResolve = r));
 let romSize = 0, gameID = '', gameName = '';
-let FB = [null, null], audioView = null;
+let FB = [null, null], FBu = [null, null], audioView = null;
 let audioCtx = null, audioNode = null, gainNode = null;
 let touched = 0, tx = 0, ty = 0, padMask = 0, keyMask = 0, gpMask = 0, holdTurbo = false;
 let saveDirty = false, frames = 0, fpsT = performance.now();
@@ -653,16 +660,188 @@ function blit(i, img) {
 function drawScreens() {
   if (!FB[0]) return;
   const top = cfg.swap ? 1 : 0;
+  if (cfg.render === 'xbr' && glS[0] && glS[1]) { drawGL(0, FBu[top]); drawGL(1, FBu[1 - top]); return; }
   blit(0, FB[top]); blit(1, FB[1 - top]);
 }
 function sizeCanvases() {
   const dpr = window.devicePixelRatio || 1;
   let changed = false;
   for (let i = 0; i < 2; i++) {
-    const n = cfg.smooth ? 1 : Math.max(1, Math.min(8, Math.ceil(cv[i].getBoundingClientRect().width * dpr / 256)));
+    const px = cv[i].getBoundingClientRect().width * dpr;
+    const n = cfg.render !== 'sharp' ? 1 : Math.max(1, Math.min(8, Math.ceil(px / 256)));
     if (n !== scaleN[i]) { scaleN[i] = n; cv[i].width = 256 * n; cv[i].height = 192 * n; changed = true; }
+    if (cfg.render === 'xbr') {
+      const g = Math.max(2, Math.min(4, Math.ceil(px / 256)));
+      if (g !== scaleG[i]) { scaleG[i] = g; gv[i].width = 256 * g; gv[i].height = 192 * g; changed = true; }
+    }
   }
   if (changed && loaded) drawScreens();
+}
+
+
+// ---------- Upscaling: Hyllian's xBR-lv2 (WebGL) ----------
+/* Hyllian's xBR-lv2 Shader. Copyright (C) 2011-2016 Hyllian - sergiogdb@gmail.com
+   MIT License: Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+   documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to
+   use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall
+   be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+   NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN
+   AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+   THE SOFTWARE. Incorporates some of the ideas from SABR shader. Thanks to Joshua Street.
+   Ported to WebGL 1 (GLSL ES 1.00) from libretro/glsl-shaders xbr/shaders/xbr-lv2.glsl (CORNER_C, SMOOTH_TIPS). */
+const XBR_VS = `
+attribute vec2 VertexCoord;
+attribute vec2 TexCoord;
+uniform vec2 uTexSizeV;
+varying vec2 texCoord;
+varying vec4 t1, t2, t3, t4, t5, t6, t7;
+void main() {
+  gl_Position = vec4(VertexCoord, 0.0, 1.0);
+  float dx = 1.0 / uTexSizeV.x;
+  float dy = 1.0 / uTexSizeV.y;
+  texCoord = TexCoord;
+  texCoord.x *= 1.00000001;
+  t1 = TexCoord.xxxy + vec4(-dx, 0.0, dx, -2.0 * dy);
+  t2 = TexCoord.xxxy + vec4(-dx, 0.0, dx, -dy);
+  t3 = TexCoord.xxxy + vec4(-dx, 0.0, dx, 0.0);
+  t4 = TexCoord.xxxy + vec4(-dx, 0.0, dx, dy);
+  t5 = TexCoord.xxxy + vec4(-dx, 0.0, dx, 2.0 * dy);
+  t6 = TexCoord.xyyy + vec4(-2.0 * dx, -dy, 0.0, dy);
+  t7 = TexCoord.xyyy + vec4(2.0 * dx, -dy, 0.0, dy);
+}`;
+const XBR_FS = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 TextureSize;
+uniform float XBR_SCALE;
+uniform sampler2D decal;
+varying vec2 texCoord;
+varying vec4 t1, t2, t3, t4, t5, t6, t7;
+const float XBR_EQ_THRESHOLD = 15.0;
+const float XBR_LV2_COEFFICIENT = 2.0;
+const vec3 rgbw = vec3(14.352, 28.176, 5.472);
+const vec4 Ao = vec4(1.0, -1.0, -1.0, 1.0);
+const vec4 Bo = vec4(1.0, 1.0, -1.0, -1.0);
+const vec4 Co = vec4(1.5, 0.5, -0.5, 0.5);
+const vec4 Ax = vec4(1.0, -1.0, -1.0, 1.0);
+const vec4 Bx = vec4(0.5, 2.0, -0.5, -2.0);
+const vec4 Cx = vec4(1.0, 1.0, -0.5, 0.0);
+const vec4 Ay = vec4(1.0, -1.0, -1.0, 1.0);
+const vec4 By = vec4(2.0, 0.5, -2.0, -0.5);
+const vec4 Cy = vec4(2.0, 0.0, -1.0, 0.5);
+const vec4 Ci = vec4(0.25, 0.25, 0.25, 0.25);
+vec4 df(vec4 A, vec4 B) { return abs(A - B); }
+vec4 diff(vec4 A, vec4 B) { return vec4(notEqual(A, B)); }
+vec4 eq(vec4 A, vec4 B) { return step(df(A, B), vec4(XBR_EQ_THRESHOLD)); }
+vec4 neq(vec4 A, vec4 B) { return vec4(1.0) - eq(A, B); }
+vec4 wd(vec4 a, vec4 b, vec4 c, vec4 d, vec4 e, vec4 f, vec4 g, vec4 h) {
+  return df(a, b) + df(a, c) + df(d, e) + df(d, f) + 4.0 * df(g, h);
+}
+float c_df(vec3 c1, vec3 c2) { vec3 d = abs(c1 - c2); return d.r + d.g + d.b; }
+void main() {
+  vec4 delta = vec4(1.0 / XBR_SCALE);
+  vec4 delta_l = vec4(0.5 / XBR_SCALE, 1.0 / XBR_SCALE, 0.5 / XBR_SCALE, 1.0 / XBR_SCALE);
+  vec4 delta_u = delta_l.yxwz;
+  vec2 fp = fract(texCoord * TextureSize);
+  vec3 A1 = texture2D(decal, t1.xw).xyz; vec3 B1 = texture2D(decal, t1.yw).xyz; vec3 C1 = texture2D(decal, t1.zw).xyz;
+  vec3 A = texture2D(decal, t2.xw).xyz; vec3 B = texture2D(decal, t2.yw).xyz; vec3 C = texture2D(decal, t2.zw).xyz;
+  vec3 D = texture2D(decal, t3.xw).xyz; vec3 E = texture2D(decal, t3.yw).xyz; vec3 F = texture2D(decal, t3.zw).xyz;
+  vec3 G = texture2D(decal, t4.xw).xyz; vec3 H = texture2D(decal, t4.yw).xyz; vec3 I = texture2D(decal, t4.zw).xyz;
+  vec3 G5 = texture2D(decal, t5.xw).xyz; vec3 H5 = texture2D(decal, t5.yw).xyz; vec3 I5 = texture2D(decal, t5.zw).xyz;
+  vec3 A0 = texture2D(decal, t6.xy).xyz; vec3 D0 = texture2D(decal, t6.xz).xyz; vec3 G0 = texture2D(decal, t6.xw).xyz;
+  vec3 C4 = texture2D(decal, t7.xy).xyz; vec3 F4 = texture2D(decal, t7.xz).xyz; vec3 I4 = texture2D(decal, t7.xw).xyz;
+  vec4 b = vec4(dot(B, rgbw), dot(D, rgbw), dot(H, rgbw), dot(F, rgbw));
+  vec4 c = vec4(dot(C, rgbw), dot(A, rgbw), dot(G, rgbw), dot(I, rgbw));
+  vec4 d = b.yzwx;
+  vec4 e = vec4(dot(E, rgbw));
+  vec4 f = b.wxyz;
+  vec4 g = c.zwxy;
+  vec4 h = b.zwxy;
+  vec4 i = c.wxyz;
+  vec4 i4 = vec4(dot(I4, rgbw), dot(C1, rgbw), dot(A0, rgbw), dot(G5, rgbw));
+  vec4 i5 = vec4(dot(I5, rgbw), dot(C4, rgbw), dot(A1, rgbw), dot(G0, rgbw));
+  vec4 h5 = vec4(dot(H5, rgbw), dot(F4, rgbw), dot(B1, rgbw), dot(D0, rgbw));
+  vec4 f4 = h5.yzwx;
+  vec4 fx = Ao * fp.y + Bo * fp.x;
+  vec4 fx_l = Ax * fp.y + Bx * fp.x;
+  vec4 fx_u = Ay * fp.y + By * fp.x;
+  vec4 irlv0 = diff(e, f) * diff(e, h);
+  vec4 irlv1 = irlv0 * (neq(f, b) * neq(f, c) + neq(h, d) * neq(h, g) + eq(e, i) * (neq(f, f4) * neq(f, i4) + neq(h, h5) * neq(h, i5)) + eq(e, g) + eq(e, c));
+  vec4 irlv2l = diff(e, g) * diff(d, g);
+  vec4 irlv2u = diff(e, c) * diff(b, c);
+  vec4 fx45i = clamp((fx + delta - Co - Ci) / (2.0 * delta), 0.0, 1.0);
+  vec4 fx45 = clamp((fx + delta - Co) / (2.0 * delta), 0.0, 1.0);
+  vec4 fx30 = clamp((fx_l + delta_l - Cx) / (2.0 * delta_l), 0.0, 1.0);
+  vec4 fx60 = clamp((fx_u + delta_u - Cy) / (2.0 * delta_u), 0.0, 1.0);
+  vec4 wd1 = wd(e, c, g, i, h5, f4, h, f);
+  vec4 wd2 = wd(h, d, i5, f, i4, b, e, i);
+  vec4 edri = step(wd1, wd2) * irlv0;
+  vec4 edr = step(wd1 + vec4(0.1), wd2) * step(vec4(0.5), irlv1);
+  vec4 edr_l = step(XBR_LV2_COEFFICIENT * df(f, g), df(h, c)) * irlv2l * edr;
+  vec4 edr_u = step(XBR_LV2_COEFFICIENT * df(h, c), df(f, g)) * irlv2u * edr;
+  fx45 = edr * fx45; fx30 = edr_l * fx30; fx60 = edr_u * fx60; fx45i = edri * fx45i;
+  vec4 px = step(df(e, f), df(e, h));
+  vec4 maximos = max(max(fx30, fx60), max(fx45, fx45i));
+  vec3 res1 = E;
+  res1 = mix(res1, mix(H, F, px.x), maximos.x);
+  res1 = mix(res1, mix(B, D, px.z), maximos.z);
+  vec3 res2 = E;
+  res2 = mix(res2, mix(F, B, px.y), maximos.y);
+  res2 = mix(res2, mix(D, H, px.w), maximos.w);
+  vec3 res = mix(res1, res2, step(c_df(E, res1), c_df(E, res2)));
+  gl_FragColor = vec4(res, 1.0);
+}`;
+const gv = [$('#gv0'), $('#gv1')];
+const glS = [null, null], scaleG = [0, 0];
+function initGL(i) {
+  const gl = gv[i].getContext('webgl', {alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: false});
+  if (!gl) throw new Error('kein WebGL');
+  const sh = (type, src) => {
+    const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o);
+    if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o));
+    return o;
+  };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, XBR_VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, XBR_FS));
+  gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 0, 1, 1, -1, 1, 1, -1, 1, 0, 0, 1, 1, 1, 0]), gl.STATIC_DRAW);
+  const aP = gl.getAttribLocation(pr, 'VertexCoord'), aT = gl.getAttribLocation(pr, 'TexCoord');
+  gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 16, 0);
+  gl.enableVertexAttribArray(aT); gl.vertexAttribPointer(aT, 2, gl.FLOAT, false, 16, 8);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 192, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.uniform2f(gl.getUniformLocation(pr, 'uTexSizeV'), 256, 192);
+  gl.uniform2f(gl.getUniformLocation(pr, 'TextureSize'), 256, 192);
+  gl.uniform1i(gl.getUniformLocation(pr, 'decal'), 0);
+  return {gl, uScale: gl.getUniformLocation(pr, 'XBR_SCALE')};
+}
+function ensureGL() {
+  try { for (let i = 0; i < 2; i++) if (!glS[i]) glS[i] = initGL(i); return true; }
+  catch (e) { console.warn('xBR', e); return false; }
+}
+gv.forEach((c, i) => {
+  c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); glS[i] = null; });
+  c.addEventListener('webglcontextrestored', () => { scaleG[i] = 0; if (cfg.render === 'xbr') { ensureGL(); fit(); } });
+});
+function drawGL(i, data) {
+  const g = glS[i]; if (!g || !data) return;
+  const gl = g.gl;
+  gl.viewport(0, 0, gv[i].width, gv[i].height);
+  gl.uniform1f(g.uScale, scaleG[i] || 4);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, 192, gl.RGBA, gl.UNSIGNED_BYTE, data);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
 
 // ---------- ui helpers ----------
@@ -676,9 +855,13 @@ function applyCfg() {
   root.classList.toggle('nopad', !cfg.pad);
   document.querySelectorAll('[data-opt]').forEach((b) => b.setAttribute('aria-pressed', String(!!cfg[b.dataset.opt])));
   if (gainNode) gainNode.gain.value = cfg.sound ? 1 : 0;
+  if (cfg.render === 'xbr' && !ensureGL()) { cfg.render = 'sharp'; saveCfg(); toast('Upscaling wird auf diesem Gerät nicht unterstützt.', 3500); }
+  document.querySelectorAll('[data-render]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.render === cfg.render)));
+  root.classList.toggle('xbr', cfg.render === 'xbr');
   $('#cTurbo').setAttribute('aria-pressed', String(!!cfg.turbo));
   $('#pLayout').textContent = cfg.layout1 ? 'Layout 1/2' : 'Layout 2/2';
   fit();
+  if (loaded) drawScreens();
 }
 function fit() {
   const wide = innerWidth > innerHeight * 1.15 && innerWidth >= 560;
@@ -750,7 +933,7 @@ function loadScript(src) {
 let compiled = null, used = false, reloading = false;
 function instantiate() {
   return new Promise((res, rej) => {
-    ready = false; loaded = false; M = null; FB = [null, null]; audioView = null;
+    ready = false; loaded = false; M = null; FB = [null, null]; FBu = [null, null]; audioView = null;
     window.wasmReady = () => {
       M = window.Module; ready = true; used = false;
       M._setSampleRate(audioCtx ? audioCtx.sampleRate : 48000);
@@ -906,6 +1089,7 @@ function boot(sav) {
   if (ret < 0) { loaded = false; toast('Dieses Spiel konnte nicht gestartet werden.', 5000); setStat('Fehler beim Start'); return false; }
   const fb = M._getSymbol(4);
   for (let i = 0; i < 2; i++) FB[i] = new ImageData(new Uint8ClampedArray(M.HEAPU8.buffer, fb + 256 * 192 * 4 * i, 256 * 192 * 4), 256, 192);
+  for (let i = 0; i < 2; i++) FBu[i] = new Uint8Array(M.HEAPU8.buffer, fb + 256 * 192 * 4 * i, 256 * 192 * 4);
   audioView = new Int16Array(M.HEAPU8.buffer, M._getSymbol(6), 16384 * 2);
   audioFlush();
   loaded = true; paused = false;
@@ -1084,6 +1268,7 @@ $('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') clos
 $('#mPause').addEventListener('click', () => { if (!loaded) { closeMenu(); $('#romIn').click(); return; } paused = false; updatePauseBtn(); closeMenu(); });
 $('#mOpen').addEventListener('click', () => { closeMenu(); $('#romIn').click(); });
 $('#mReset').addEventListener('click', () => { if (!loaded) return; closeMenu(); restartCurrent('Neu gestartet'); });
+document.querySelectorAll('[data-render]').forEach((b) => b.addEventListener('click', () => { cfg.render = b.dataset.render; saveCfg(); applyCfg(); }));
 document.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', () => {
   const o = b.dataset.opt; cfg[o] = !cfg[o]; saveCfg(); applyCfg();
   if (o === 'sound') unlockAudio();
