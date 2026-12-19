@@ -967,19 +967,27 @@ function applyCfg() {
   fit();
   if (loaded) drawScreens();
 }
+let gapCache = null;
 function standaloneGap() {
   // iOS-Fehler bei Home-Bildschirm-Apps: die gemeldete Höhe ist um die Statusleiste zu klein, unten bleibt ein Streifen.
   // "Ganze Bildschirmhöhe": die App wird bewusst bildschirmhoch gemacht und malt in den Streifen (nur Hochformat).
+  // Den Streifen nur messen, solange die App NICHT vergrößert ist – sonst meldet iOS andere Werte und es flackert.
   const sa = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   if (!sa) return;
-  const portrait = innerHeight >= innerWidth;
-  const sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-  const gap = Math.max(0, Math.round(sh - innerHeight));
-  if (gap > 0) $('#fullRow').classList.remove('hid'), $('#fullTip').classList.remove('hid');
-  const full = gap > 0 && portrait && cfg.fullH;
-  root.classList.toggle('fullh', full);
-  if (full) { root.style.setProperty('--apph', sh + 'px'); root.style.setProperty('--sab', 'env(safe-area-inset-bottom)'); }
-  else root.style.setProperty('--sab', gap > 0 ? 'max(0px, calc(env(safe-area-inset-bottom) - ' + gap + 'px))' : 'env(safe-area-inset-bottom)');
+  const portrait = innerWidth <= Math.min(screen.width, screen.height) + 2;
+  const key = innerWidth + (portrait ? 'p' : 'l');
+  if (!gapCache || gapCache.key !== key) {
+    root.classList.remove('fullh');
+    const sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+    gapCache = {key, sh, gap: Math.max(0, Math.round(sh - innerHeight))};
+  }
+  const {sh, gap} = gapCache;
+  if (gap > 0) { $('#fullRow').classList.remove('hid'); $('#fullTip').classList.remove('hid'); }
+  const full = gap > 0 && portrait && !!cfg.fullH;
+  const sab = full || !gap ? 'env(safe-area-inset-bottom)' : 'max(0px, calc(env(safe-area-inset-bottom) - ' + gap + 'px))';
+  if (root.classList.contains('fullh') !== full) root.classList.toggle('fullh', full);
+  if (full && root.style.getPropertyValue('--apph') !== sh + 'px') root.style.setProperty('--apph', sh + 'px');
+  if (root.style.getPropertyValue('--sab') !== sab) root.style.setProperty('--sab', sab);
 }
 function fit() {
   standaloneGap();
@@ -1976,7 +1984,7 @@ $('#chtIn').addEventListener('change', async (e) => {
 });
 
 // ---------- updates ----------
-const APP_VER = 'ds-emulator-v10';
+const APP_VER = 'ds-emulator-v11';
 let updWorker = null, updClicked = false;
 function showUpdate(w) {
   updWorker = w;
