@@ -29,7 +29,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 <body>
 
 <style>
-#dev{height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"bar" "scr" "pad";touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#dev{height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) var(--sab,env(safe-area-inset-bottom)) env(safe-area-inset-left);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"bar" "scr" "pad";touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .bar{grid-area:bar;display:flex;justify-content:center;align-items:center;padding:6px 10px 2px}
 .sh{width:calc(var(--k) * .8);height:40px;border-radius:16px 16px 8px 8px;background:var(--key);color:var(--kink);display:grid;place-items:center;font-weight:700;font-size:17px;box-shadow:0 3px 0 var(--shell2)}
 .mid{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px}
@@ -964,7 +964,16 @@ function applyCfg() {
   fit();
   if (loaded) drawScreens();
 }
+function standaloneGap() {
+  const sa = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  if (!sa) return;
+  const portrait = innerHeight >= innerWidth;
+  const sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+  const gap = Math.max(0, Math.round(sh - innerHeight));
+  root.style.setProperty('--sab', gap > 0 ? 'max(0px, calc(env(safe-area-inset-bottom) - ' + gap + 'px))' : 'env(safe-area-inset-bottom)');
+}
 function fit() {
+  standaloneGap();
   const wide = innerWidth > innerHeight * 1.15 && innerWidth >= 560;
   root.classList.toggle('wide', wide);
   const p1 = !!cfg.layout1 && !wide;
@@ -978,7 +987,12 @@ function fit() {
     const d = $('#dev'), cs = getComputedStyle(d);
     const dw = d.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     const dh = d.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    const padMin = cfg.pad ? Math.max($('#dpad').offsetWidth, 136) + 30 + (foc ? 52 : 0) : 0;
+    let padMin = 0;
+    if (cfg.pad) {
+      const ps = getComputedStyle($('#pad'));
+      padMin = Math.max($('#dpad').offsetHeight, $('.ce').offsetHeight, $('.ab').offsetHeight) + parseFloat(ps.paddingTop) + parseFloat(ps.paddingBottom) + 6;
+      if (foc) padMin += $('.shl').offsetHeight + 12;
+    }
     const w = Math.max(120, Math.floor(Math.min(dw, (dh - padMin) / (foc ? 0.75 : 1.5))));
     root.classList.remove('side');
     root.style.setProperty('--wt', w + 'px'); root.style.setProperty('--wb', w + 'px');
@@ -1009,7 +1023,12 @@ function fit() {
 }
 const ro = new ResizeObserver(() => fit());
 ro.observe($('#screens'));
+ro.observe($('#dev'));
 addEventListener('resize', fit);
+if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+addEventListener('orientationchange', () => setTimeout(fit, 350));
+addEventListener('pageshow', () => setTimeout(fit, 100));
+[400, 1500].forEach((ms) => setTimeout(fit, ms));
 
 // ---------- storage ----------
 let dbp = null;
@@ -1948,7 +1967,7 @@ $('#chtIn').addEventListener('change', async (e) => {
 });
 
 // ---------- updates ----------
-const APP_VER = 'ds-emulator-v8';
+const APP_VER = 'ds-emulator-v9';
 let updWorker = null, updClicked = false;
 function showUpdate(w) {
   updWorker = w;
