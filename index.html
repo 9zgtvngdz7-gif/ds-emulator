@@ -72,18 +72,19 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
         <p id="loadTxt">Emulator lädt …</p>
         <div class="bar2"><i id="loadBar"></i></div>
       </div>
-      <div class="pill"><button type="button" id="pMenu" aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button type="button" id="pPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button><button type="button" id="pLayout">Layout 1/2</button></div>
     </div>
     <div class="scr" id="s1">
       <canvas id="cv1" class="c2" width="256" height="192"></canvas><canvas id="gv1" class="gl" width="256" height="192"></canvas>
       <div class="idle" id="idleBot">
         <button class="cta" id="openBtn" type="button" disabled>Spiel öffnen</button>
         <button class="ghost hid" id="lastBtn" type="button"></button>
+        <button class="ghost hid" id="libBtn" type="button">Bibliothek</button>
         <p>.nds oder .zip – dein Spiel bleibt auf deinem Gerät.</p>
         <p class="hid" id="a2hs">Tipp: In Safari auf Teilen und dann „Zum Home-Bildschirm“ tippen – dann läuft der Emulator als App, auch offline.</p>
       </div>
       <div class="k ovl" data-k="l">L</div><div class="k ovr" data-k="r">R</div>
     </div>
+    <div class="pill"><button type="button" id="pMenu" aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button type="button" id="pPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button><button type="button" id="pFocus" aria-label="Bildschirme: beide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect class="ft" x="6" y="2.5" width="12" height="8.5" rx="1.5"/><rect class="fb" x="6" y="13" width="12" height="8.5" rx="1.5"/></svg></button><button type="button" id="pLayout">Layout 1/2</button></div>
   </section>
 
 <style>
@@ -170,7 +171,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 </main>
 
 <style>
-#sheet{position:fixed;inset:0;z-index:20;background:rgba(6,8,30,.6);display:grid;place-items:center;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));touch-action:auto}
+.dlg{position:fixed;inset:0;z-index:20;background:rgba(6,8,30,.6);display:grid;place-items:center;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));touch-action:auto}
 .tip{font-size:13px;opacity:.82;margin:-2px 0 4px 12px}
 .pnl{width:min(440px,100%);max-height:100%;overflow:auto;background:var(--shell2);border-radius:18px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
 .pnl h2{margin:0 0 10px;font-size:20px;display:flex;justify-content:space-between;align-items:center}
@@ -185,32 +186,60 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .pnl p,.pnl li{font-size:14px;opacity:.88;margin:6px 0}
 .pnl ul{margin:6px 0;padding-left:18px}
 .pnl a{color:#fff}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:rgba(255,255,255,.08);border-radius:12px;padding:4px;margin-top:6px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:4px;background:rgba(255,255,255,.08);border-radius:12px;padding:4px;margin-top:6px}
 .seg button{border:0;background:none;border-radius:9px;min-height:42px;font-size:14px;line-height:1.2;padding:4px}
 .seg button[aria-pressed=true]{background:var(--acc);font-weight:700}
+.lib{display:grid;gap:6px;margin:6px 0}
+.gm{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-radius:12px;background:rgba(255,255,255,.08)}
+.gmo{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;border:0;background:none;text-align:left;padding:10px 12px;min-height:64px}
+.gmo img{width:48px;height:48px;image-rendering:pixelated;border-radius:6px;background:rgba(255,255,255,.08)}
+.gmo b{display:block;font-size:16px;line-height:1.25}
+.gmo small,.chn small{display:block;font-size:13px;opacity:.75;font-weight:400}
+.gdel{border:0;background:none;min-width:44px;min-height:44px;font-size:20px;padding:0 12px;white-space:nowrap}
+.gdel.arm{font-size:14px;color:#fff;background:var(--acc);border-radius:10px;margin-right:6px}
+.chi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:4px 4px 4px 10px;border-radius:12px;background:rgba(255,255,255,.08);margin-top:6px}
+.chs{border:0;background:none;padding:8px 0;min-height:44px;display:grid;place-items:center}
+.chn{font-size:16px;overflow-wrap:anywhere}
+.pnl input[type=text],.pnl textarea{display:block;width:100%;margin-top:8px;border:0;border-radius:10px;padding:10px 12px;font:16px/1.4 Rubik,system-ui,sans-serif;background:rgba(255,255,255,.12);color:#fff}
+.pnl textarea{font-family:ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.pnl input::placeholder,.pnl textarea::placeholder{color:rgba(255,255,255,.55)}
+#screens{position:relative}
+.L1 .pnl{background:#17181f}.L1 .dlg{background:rgba(0,0,0,.6)}
+.hid0 #s0,.hid1 #s1{display:none}
+.p1.foc .shl,.p1.foc .shr{display:grid}
+.p1.foc #pad{grid-template-areas:"l . r" "dp ce ab"}
+.p1.foc .ovl,.p1.foc .ovr{display:none}
+#pFocus .ft,#pFocus .fb{fill:none}
+.fo-top #pFocus .ft,.fo-bottom #pFocus .fb{fill:currentColor}
 kbd{font:inherit;font-weight:700;background:rgba(255,255,255,.14);border-radius:5px;padding:0 5px}
 #toast{position:fixed;left:50%;bottom:22px;z-index:40;transform:translate(-50%,20px);opacity:0;background:#0b0e2a;color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;max-width:calc(100% - 32px);text-align:center;transition:opacity .2s,transform .2s;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .lic{white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;max-height:320px;overflow:auto;background:rgba(0,0,0,.25);border-radius:10px;padding:10px}
 summary{cursor:pointer;font-size:14px;padding:6px 0}
 </style>
-<div id="sheet" class="hid" role="dialog" aria-modal="true" aria-labelledby="mTtl">
+<div id="sheet" class="dlg hid" role="dialog" aria-modal="true" aria-labelledby="mTtl">
   <div class="pnl">
     <h2><span id="mTtl">Menü</span><button class="x" id="mClose" type="button" aria-label="Menü schließen">×</button></h2>
     <button class="row pri" id="mPause" type="button">Weiterspielen</button>
+    <button class="row" id="mLib" type="button">Spielebibliothek</button>
     <button class="row" id="mOpen" type="button">Anderes Spiel öffnen</button>
+    <button class="row" id="mCht" type="button">Cheats</button>
     <button class="row" id="mReset" type="button">Spiel neu starten</button>
     <h3>Einstellungen</h3>
     <button class="row" type="button" data-opt="sound" aria-pressed="true">Ton<span class="sw"></span></button>
     <p class="tip">Kein Ton? Den Stummschalter am iPhone ausschalten und einmal auf den Bildschirm tippen.</p>
-    <button class="row" type="button" data-opt="turbo" aria-pressed="false">Turbo (3-fache Geschwindigkeit)<span class="sw"></span></button>
+    <button class="row" type="button" data-opt="turbo" aria-pressed="false">Turbo<span class="sw"></span></button>
+    <div class="seg" role="group" aria-label="Turbo-Tempo"><button type="button" data-tspd="2">2×</button><button type="button" data-tspd="3">3×</button><button type="button" data-tspd="4">4×</button></div>
     <button class="row" type="button" data-opt="swap" aria-pressed="false">Bildschirme tauschen<span class="sw"></span></button>
     <button class="row" type="button" data-opt="layout1" aria-pressed="true">Layout 1: schwarz, randlose Bildschirme<span class="sw"></span></button>
     <button class="row" type="button" data-opt="bigTop" aria-pressed="true">Oberer Bildschirm größer (Layout 2)<span class="sw"></span></button>
     <button class="row" type="button" data-opt="pad" aria-pressed="true">Bildschirmtasten<span class="sw"></span></button>
+    <h3>Fokus-Modus</h3>
+    <div class="seg" role="group" aria-label="Fokus-Modus"><button type="button" data-focus="both">Beide</button><button type="button" data-focus="top">Nur oben</button><button type="button" data-focus="bottom">Nur unten</button></div>
+    <p>Zeigt nur einen Bildschirm, dafür so groß wie möglich. Umschalten auch über das Bildschirm-Symbol oben rechts oder die Taste <kbd>F</kbd>.</p>
     <h3>Bilddarstellung</h3>
-    <div class="seg" role="group" aria-label="Bilddarstellung"><button type="button" data-render="sharp" aria-pressed="true">Scharfe Pixel</button><button type="button" data-render="smooth" aria-pressed="false">Weich</button><button type="button" data-render="xbr" aria-pressed="false">Upscaling (xBR)</button></div>
-    <p>Upscaling glättet Treppenkanten mit dem xBR-Filter von Hyllian und braucht etwas mehr Akku.</p>
+    <div class="seg" role="group" aria-label="Bilddarstellung"><button type="button" data-render="sharp" aria-pressed="true">Scharfe Pixel</button><button type="button" data-render="smooth" aria-pressed="false">Weich</button><button type="button" data-render="xbr" aria-pressed="false">Upscaling (xBR)</button><button type="button" data-render="retro" aria-pressed="false">Retro-LCD</button></div>
+    <p>Upscaling glättet Treppenkanten mit dem xBR-Filter von Hyllian. Retro-LCD zeigt ein Pixelraster und blassere Farben wie das echte DS-Display. Beide brauchen etwas mehr Akku.</p>
     <h3>Spielstand</h3>
     <p>Speichere im Spiel wie gewohnt – der Spielstand wird danach automatisch in diesem Browser gesichert.</p>
     <button class="row" id="mExp" type="button">Spielstand exportieren (.zip)</button>
@@ -218,7 +247,7 @@ summary{cursor:pointer;font-size:14px;padding:6px 0}
     <h3>Tastatur und Gamepad</h3>
     <p><kbd>Pfeile</kbd> Steuerkreuz · <kbd>X</kbd> A · <kbd>Y</kbd>/<kbd>Z</kbd> B · <kbd>S</kbd> X · <kbd>A</kbd> Y · <kbd>Q</kbd> L · <kbd>W</kbd> R · <kbd>Enter</kbd> Start · <kbd>Shift</kbd> Select · <kbd>Leertaste</kbd> Turbo halten · <kbd>Esc</kbd> Menü. Der untere Bildschirm reagiert auf Maus und Finger. Gamepads werden automatisch erkannt.</p>
     <h3>Über</h3>
-    <p>Die Emulation übernimmt <a href="https://github.com/TASEmulators/desmume">DeSmuME</a> (GPLv2) als WebAssembly-Port von <a href="https://github.com/44670/desmume-wasm">desmume-wasm</a>, eingebettet über <a href="https://github.com/js-emulators/desmond">Desmond</a>. Upscaling: <a href="https://github.com/libretro/glsl-shaders">xBR-lv2-Shader</a> von Hyllian (MIT-Lizenz). Den vollständigen Lizenztext findest du unten. Diese Offline-Version läuft komplett aus dieser einen Datei, ohne Internet. Spiele sind nicht enthalten – nutze nur Dateien, die du selbst besitzt.</p>
+    <p>Die Emulation übernimmt <a href="https://github.com/TASEmulators/desmume">DeSmuME</a> (GPLv2) als WebAssembly-Port von <a href="https://github.com/44670/desmume-wasm">desmume-wasm</a>, eingebettet über <a href="https://github.com/js-emulators/desmond">Desmond</a>. Cheats: Action-Replay-Interpreter nach dem Vorbild von DeSmuME. Upscaling: <a href="https://github.com/libretro/glsl-shaders">xBR-lv2-Shader</a> von Hyllian (MIT-Lizenz). Den vollständigen Lizenztext findest du unten. Diese Offline-Version läuft komplett aus dieser einen Datei, ohne Internet. Spiele sind nicht enthalten – nutze nur Dateien, die du selbst besitzt.</p>
     <details><summary>Lizenztext (GNU GPL Version 2)</summary><pre class="lic">                    GNU GENERAL PUBLIC LICENSE
                        Version 2, June 1991
 
@@ -561,6 +590,26 @@ Public License instead of this License.
 </pre></details>
   </div>
 </div>
+<div id="lib" class="dlg hid" role="dialog" aria-modal="true" aria-labelledby="lTtl">
+  <div class="pnl">
+    <h2><span id="lTtl">Spielebibliothek</span><button class="x" data-close type="button" aria-label="Bibliothek schließen">×</button></h2>
+    <div id="libList" class="lib"></div>
+    <button class="row pri" id="libAdd" type="button">Spiel hinzufügen</button>
+    <p id="libInfo"></p>
+  </div>
+</div>
+<div id="cht" class="dlg hid" role="dialog" aria-modal="true" aria-labelledby="cTtl">
+  <div class="pnl">
+    <h2><span id="cTtl">Cheats</span><button class="x" data-close type="button" aria-label="Cheats schließen">×</button></h2>
+    <p id="chtGame"></p>
+    <div id="chtList"></div>
+    <h3>Neuer Cheat</h3>
+    <input type="text" id="chtName" placeholder="Name, z. B. Unendlich Geld" autocomplete="off" maxlength="60">
+    <textarea id="chtCode" rows="5" placeholder="Action-Replay-Code, zum Beispiel&#10;94000130 FCFF0000&#10;..." spellcheck="false" autocomplete="off" autocapitalize="characters"></textarea>
+    <button class="row pri" id="chtAdd" type="button">Cheat hinzufügen</button>
+    <p>Nutze Action-Replay-Codes (DS) für genau deine Spielversion und Region, zum Beispiel aus Cheat-Sammlungen im Internet. Cheats wirken sofort. Manche brauchen eine Tastenkombination im Spiel, die beim Code steht. Exportiere vorher am besten deinen Spielstand: Falsche Codes können ein Spiel abstürzen lassen.</p>
+  </div>
+</div>
 <div id="drop" class="hid">Datei loslassen zum Öffnen</div>
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="romIn" class="hid">
@@ -632,7 +681,9 @@ const SAVE_TYPES = {512: [1, 1], 8192: [2, 2], 32768: [4, 2], 65536: [3, 2], 262
 // ---------- settings ----------
 const cfg = {sound: true, turbo: false, swap: false, sharp: false, pad: true, bigTop: true, layout1: true};
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('dsemu-cfg') || '{}')); } catch (e) {}
-if (!['sharp', 'smooth', 'xbr'].includes(cfg.render)) cfg.render = cfg.smooth ? 'smooth' : 'sharp';
+if (!['sharp', 'smooth', 'xbr', 'retro'].includes(cfg.render)) cfg.render = cfg.smooth ? 'smooth' : 'sharp';
+if (![2, 3, 4].includes(cfg.turboSpeed)) cfg.turboSpeed = 3;
+if (!['both', 'top', 'bottom'].includes(cfg.focus)) cfg.focus = 'both';
 const saveCfg = () => { try { localStorage.setItem('dsemu-cfg', JSON.stringify(cfg)); } catch (e) {} };
 
 // ---------- state ----------
@@ -660,7 +711,7 @@ function blit(i, img) {
 function drawScreens() {
   if (!FB[0]) return;
   const top = cfg.swap ? 1 : 0;
-  if (cfg.render === 'xbr' && glS[0] && glS[1]) { drawGL(0, FBu[top]); drawGL(1, FBu[1 - top]); return; }
+  if (glMode() && glS[0] && glS[1]) { drawGL(0, FBu[top]); drawGL(1, FBu[1 - top]); return; }
   blit(0, FB[top]); blit(1, FB[1 - top]);
 }
 function sizeCanvases() {
@@ -670,8 +721,8 @@ function sizeCanvases() {
     const px = cv[i].getBoundingClientRect().width * dpr;
     const n = cfg.render !== 'sharp' ? 1 : Math.max(1, Math.min(8, Math.ceil(px / 256)));
     if (n !== scaleN[i]) { scaleN[i] = n; cv[i].width = 256 * n; cv[i].height = 192 * n; changed = true; }
-    if (cfg.render === 'xbr') {
-      const g = Math.max(2, Math.min(4, Math.ceil(px / 256)));
+    if (glMode()) {
+      const g = cfg.render === 'retro' ? Math.max(3, Math.min(5, Math.ceil(px / 256))) : Math.max(2, Math.min(4, Math.ceil(px / 256)));
       if (g !== scaleG[i]) { scaleG[i] = g; gv[i].width = 256 * g; gv[i].height = 192 * g; changed = true; }
     }
   }
@@ -798,6 +849,28 @@ void main() {
 }`;
 const gv = [$('#gv0'), $('#gv1')];
 const glS = [null, null], scaleG = [0, 0];
+const RETRO_FS = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 TextureSize;
+uniform float XBR_SCALE;
+uniform sampler2D decal;
+varying vec2 texCoord;
+void main() {
+  vec2 pos = texCoord * TextureSize;
+  vec2 fp = fract(pos);
+  vec3 c = texture2D(decal, (floor(pos) + 0.5) / TextureSize).rgb;
+  float l = dot(c, vec3(0.299, 0.587, 0.114));
+  c = mix(vec3(l), c, 0.82);
+  c = pow(c, vec3(1.08)) * vec3(0.93, 0.96, 1.0) + vec3(0.035, 0.04, 0.05);
+  float e = 0.9 / XBR_SCALE;
+  vec2 g = smoothstep(0.0, e, fp) * smoothstep(0.0, e, 1.0 - fp);
+  c *= mix(0.66, 1.07, g.x * g.y);
+  gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+}`;
 function initGL(i) {
   const gl = gv[i].getContext('webgl', {alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: false});
   if (!gl) throw new Error('kein WebGL');
@@ -806,40 +879,47 @@ function initGL(i) {
     if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o));
     return o;
   };
-  const pr = gl.createProgram();
-  gl.attachShader(pr, sh(gl.VERTEX_SHADER, XBR_VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, XBR_FS));
-  gl.linkProgram(pr);
-  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
-  gl.useProgram(pr);
+  const vs = sh(gl.VERTEX_SHADER, XBR_VS);
+  const mk = (fs) => {
+    const pr = gl.createProgram();
+    gl.attachShader(pr, vs); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
+    gl.bindAttribLocation(pr, 0, 'VertexCoord'); gl.bindAttribLocation(pr, 1, 'TexCoord');
+    gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+    gl.useProgram(pr);
+    gl.uniform2f(gl.getUniformLocation(pr, 'uTexSizeV'), 256, 192);
+    gl.uniform2f(gl.getUniformLocation(pr, 'TextureSize'), 256, 192);
+    gl.uniform1i(gl.getUniformLocation(pr, 'decal'), 0);
+    return {pr, uScale: gl.getUniformLocation(pr, 'XBR_SCALE')};
+  };
+  const P = {xbr: mk(XBR_FS), retro: mk(RETRO_FS)};
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 0, 1, 1, -1, 1, 1, -1, 1, 0, 0, 1, 1, 1, 0]), gl.STATIC_DRAW);
-  const aP = gl.getAttribLocation(pr, 'VertexCoord'), aT = gl.getAttribLocation(pr, 'TexCoord');
-  gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 16, 0);
-  gl.enableVertexAttribArray(aT); gl.vertexAttribPointer(aT, 2, gl.FLOAT, false, 16, 8);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 16, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 16, 8);
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 192, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-  gl.uniform2f(gl.getUniformLocation(pr, 'uTexSizeV'), 256, 192);
-  gl.uniform2f(gl.getUniformLocation(pr, 'TextureSize'), 256, 192);
-  gl.uniform1i(gl.getUniformLocation(pr, 'decal'), 0);
-  return {gl, uScale: gl.getUniformLocation(pr, 'XBR_SCALE')};
+  return {gl, P};
 }
+const glMode = () => cfg.render === 'xbr' || cfg.render === 'retro';
 function ensureGL() {
   try { for (let i = 0; i < 2; i++) if (!glS[i]) glS[i] = initGL(i); return true; }
   catch (e) { console.warn('xBR', e); return false; }
 }
 gv.forEach((c, i) => {
   c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); glS[i] = null; });
-  c.addEventListener('webglcontextrestored', () => { scaleG[i] = 0; if (cfg.render === 'xbr') { ensureGL(); fit(); } });
+  c.addEventListener('webglcontextrestored', () => { scaleG[i] = 0; if (glMode()) { ensureGL(); fit(); } });
 });
 function drawGL(i, data) {
   const g = glS[i]; if (!g || !data) return;
-  const gl = g.gl;
+  const gl = g.gl, p = g.P[cfg.render] || g.P.xbr;
+  gl.useProgram(p.pr);
   gl.viewport(0, 0, gv[i].width, gv[i].height);
-  gl.uniform1f(g.uScale, scaleG[i] || 4);
+  gl.uniform1f(p.uScale, scaleG[i] || 4);
   gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, 192, gl.RGBA, gl.UNSIGNED_BYTE, data);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
@@ -855,9 +935,13 @@ function applyCfg() {
   root.classList.toggle('nopad', !cfg.pad);
   document.querySelectorAll('[data-opt]').forEach((b) => b.setAttribute('aria-pressed', String(!!cfg[b.dataset.opt])));
   if (gainNode) gainNode.gain.value = cfg.sound ? 1 : 0;
-  if (cfg.render === 'xbr' && !ensureGL()) { cfg.render = 'sharp'; saveCfg(); toast('Upscaling wird auf diesem Gerät nicht unterstützt.', 3500); }
+  if (glMode() && !ensureGL()) { cfg.render = 'sharp'; saveCfg(); toast('Diese Darstellung wird auf diesem Gerät nicht unterstützt.', 3500); }
   document.querySelectorAll('[data-render]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.render === cfg.render)));
-  root.classList.toggle('xbr', cfg.render === 'xbr');
+  document.querySelectorAll('[data-tspd]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.tspd === cfg.turboSpeed)));
+  document.querySelectorAll('[data-focus]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.focus === cfg.focus)));
+  root.classList.toggle('xbr', glMode());
+  root.classList.toggle('fo-top', cfg.focus === 'top'); root.classList.toggle('fo-bottom', cfg.focus === 'bottom');
+  $('#pFocus').setAttribute('aria-label', 'Bildschirme: ' + {both: 'beide', top: 'nur oben', bottom: 'nur unten'}[cfg.focus]);
   $('#cTurbo').setAttribute('aria-pressed', String(!!cfg.turbo));
   $('#pLayout').textContent = cfg.layout1 ? 'Layout 1/2' : 'Layout 2/2';
   fit();
@@ -869,12 +953,16 @@ function fit() {
   const p1 = !!cfg.layout1 && !wide;
   root.classList.toggle('L1', !!cfg.layout1);
   root.classList.toggle('p1', p1);
+  const foc = cfg.focus !== 'both';
+  const hideIdx = !foc ? -1 : (cfg.focus === 'top') === !cfg.swap ? 1 : 0;
+  root.classList.toggle('foc', foc);
+  root.classList.toggle('hid0', hideIdx === 0); root.classList.toggle('hid1', hideIdx === 1);
   if (p1) {
     const d = $('#dev'), cs = getComputedStyle(d);
     const dw = d.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     const dh = d.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    const padMin = cfg.pad ? Math.max($('#dpad').offsetWidth, 136) + 30 : 0;
-    const w = Math.max(120, Math.floor(Math.min(dw, (dh - padMin) / 1.5)));
+    const padMin = cfg.pad ? Math.max($('#dpad').offsetWidth, 136) + 30 + (foc ? 52 : 0) : 0;
+    const w = Math.max(120, Math.floor(Math.min(dw, (dh - padMin) / (foc ? 0.75 : 1.5))));
     root.classList.remove('side');
     root.style.setProperty('--wt', w + 'px'); root.style.setProperty('--wb', w + 'px');
     sizeCanvases();
@@ -884,6 +972,13 @@ function fit() {
   const side = cfg.pad ? $('#dpad').offsetWidth + 44 : 0;
   const W = (wide ? innerWidth - 2 * side : b.clientWidth) - 28;
   const H = b.clientHeight - 36;
+  if (foc) {
+    const w = Math.max(120, Math.floor(Math.min(W, H / 0.75)));
+    root.classList.remove('side');
+    root.style.setProperty('--wt', w + 'px'); root.style.setProperty('--wb', w + 'px');
+    sizeCanvases();
+    return;
+  }
   const g = 20, r = cfg.bigTop ? 0.62 : 1; // r: kleinste Breite des unteren Bildschirms im Verhältnis zum oberen
   const tS = Math.min(W, (H - g) / (0.75 * (1 + r)));
   const bS = Math.min(W, tS, (H - g) / 0.75 - tS);
@@ -1030,13 +1125,7 @@ function headerID(data, name) {
   if (id[12] === '#' || !id.trim()) id = 'hb:' + name;
   return id;
 }
-let romPtr = 0, romName = '', lastMeta = null, starting = false;
-async function cacheRom(data, name) {
-  if (lastMeta && lastMeta.name === name && lastMeta.size === data.length) return true;
-  const ok = await idbPut('roms', 'last', {name, size: data.length, blob: new Blob([data])});
-  if (ok) { lastMeta = {name, size: data.length}; showLast(name); }
-  return ok;
-}
+let romPtr = 0, romName = '', starting = false;
 function setBootFlag(msg) {
   try { sessionStorage.setItem('dsemu-boot', msg || '1'); return sessionStorage.getItem('dsemu-boot') !== null; } catch (e) { return false; }
 }
@@ -1049,13 +1138,14 @@ async function startGame(data, name, msg) {
     if (loaded) await persistSave(true);
     if (used) {
       // Der Kern lädt pro Instanz nur ein Spiel sauber – daher frisch starten.
-      if (await cacheRom(data, name) && setBootFlag(msg)) { reloading = true; setStat('Startet neu …'); location.reload(); return; }
+      if (await storeGame(data, name) && setBootFlag(msg)) { reloading = true; setStat('Startet neu …'); location.reload(); return; }
       setStat('Startet neu …');
       await instantiate();
     }
+    const meta = romMeta(data, name);
     romName = name;
-    gameName = cleanName(name);
-    gameID = headerID(data, name);
+    gameName = meta.title || cleanName(name);
+    gameID = meta.id;
     romSize = data.length;
     romPtr = M._prepareRomBuffer(romSize);
     M.HEAPU8.set(data, romPtr);
@@ -1063,8 +1153,9 @@ async function startGame(data, name, msg) {
     used = true;
     if (!boot(sav)) return;
     $('#gName').textContent = gameName;
-    toast(msg || (sav ? 'Spielstand geladen' : 'Viel Spaß!'));
-    cacheRom(data, name);
+    await loadCheats();
+    toast(msg || (sav ? 'Spielstand geladen' : 'Viel Spaß!') + (chtCompiled.length ? ' · Cheats aktiv' : ''));
+    storeGame(data, name, meta);
   } catch (e) { toast('Start fehlgeschlagen: ' + (e.message || e), 5000); setStat('Fehler'); }
   finally { starting = false; }
 }
@@ -1076,10 +1167,12 @@ async function autostart() {
   let flag = null;
   try { flag = sessionStorage.getItem('dsemu-boot'); sessionStorage.removeItem('dsemu-boot'); } catch (e) {}
   if (!flag) return;
-  const r = await idbGet('roms', 'last');
-  if (!r || !r.blob) return;
+  await migP;
+  const id = await idbGet('roms', 'lastId');
+  const blob = id && await idbGet('roms', 'rom:' + id), meta = id && await idbGet('roms', 'meta:' + id);
+  if (!blob) return;
   $('#loadTxt').textContent = 'Spiel wird geladen …';
-  await startGame(new Uint8Array(await r.blob.arrayBuffer()), r.name, flag === '1' ? null : flag);
+  await startGame(new Uint8Array(await blob.arrayBuffer()), meta ? meta.name : 'Spiel.nds', flag === '1' ? null : flag);
 }
 function boot(sav) {
   if (sav && sav.length) M.HEAPU8.set(sav, M._savGetPointer(sav.length));
@@ -1091,6 +1184,7 @@ function boot(sav) {
   for (let i = 0; i < 2; i++) FB[i] = new ImageData(new Uint8ClampedArray(M.HEAPU8.buffer, fb + 256 * 192 * 4 * i, 256 * 192 * 4), 256, 192);
   for (let i = 0; i < 2; i++) FBu[i] = new Uint8Array(M.HEAPU8.buffer, fb + 256 * 192 * 4 * i, 256 * 192 * 4);
   audioView = new Int16Array(M.HEAPU8.buffer, M._getSymbol(6), 16384 * 2);
+  ramPtr = M._getSymbol(7); heapDV = new DataView(M.HEAPU8.buffer);
   audioFlush();
   loaded = true; paused = false;
   $('#idleTop').classList.add('hid'); $('#idleBot').classList.add('hid');
@@ -1126,22 +1220,24 @@ function loop(t) {
   let dt = t - last; last = t;
   if (dt > 250) dt = FT;
   const turbo = cfg.turbo || holdTurbo;
-  acc += dt * (turbo ? 3 : 1);
+  const tsp = turbo ? cfg.turboSpeed : 1;
+  acc += dt * tsp;
   let n = Math.floor(acc / FT);
   if (n < 1) return;
-  const cap = turbo ? 8 : 3;
+  const cap = turbo ? tsp * 2 + 2 : 3;
   if (n > cap) { n = cap; acc = 0; } else acc -= n * FT;
   pollGamepad();
   const keys = padMask | keyMask | gpMask;
   for (let i = 0; i < n; i++) {
     M._runFrame(i === n - 1 ? 1 : 0, keys, touched, tx, ty);
+    applyCheats(keys);
     const got = M._fillAudioBuffer(4096);
     if (got > 0 && (audioNode || sp) && !turbo && cfg.sound) audioPush(audioView.slice(0, got * 2));
   }
   frames += n;
   if (touched) { stylusFrames += n; if (!stylusDown && stylusFrames >= 2) touched = 0; }
   drawScreens();
-  if (t - fpsT > 1000) { setStat(Math.round(frames * 1000 / (t - fpsT)) + ' fps' + (turbo ? ' · Turbo' : '')); frames = 0; fpsT = t; }
+  if (t - fpsT > 1000) { setStat(Math.round(frames * 1000 / (t - fpsT)) + ' fps' + (turbo ? ' · Turbo ' + cfg.turboSpeed + '×' : '')); frames = 0; fpsT = t; }
 }
 requestAnimationFrame(loop);
 
@@ -1187,7 +1283,7 @@ function paint() {
   for (const d of ['u', 'd', 'l', 'r']) $('#dpad .' + d).classList.toggle('on', !!(all & BIT[{u: 'up', d: 'down', l: 'left', r: 'right'}[d]]));
 }
 document.addEventListener('pointerdown', (e) => {
-  if (e.target.closest('#sheet, button, a, input, .idle:not(.hid)')) return;
+  if (e.target.closest('.dlg, button, a, input, textarea, .idle:not(.hid)')) return;
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   unlockAudio();
   let kind = null;
@@ -1208,18 +1304,19 @@ const endPtr = (e) => { if (ptrs.delete(e.pointerId)) updatePtrs(); };
 document.addEventListener('pointerup', endPtr);
 document.addEventListener('pointercancel', endPtr);
 document.addEventListener('contextmenu', (e) => { if (e.target.closest('#dev')) e.preventDefault(); });
-document.addEventListener('touchmove', (e) => { if (!e.target.closest('#sheet')) e.preventDefault(); }, {passive: false});
+document.addEventListener('touchmove', (e) => { if (!e.target.closest('.dlg')) e.preventDefault(); }, {passive: false});
 addEventListener('blur', () => { ptrs.clear(); keyMask = 0; holdTurbo = false; updatePtrs(); });
 
 // ---------- keyboard ----------
 const KEYMAP = {ArrowRight: 'right', ArrowLeft: 'left', ArrowDown: 'down', ArrowUp: 'up', KeyX: 'a', KeyZ: 'b', KeyY: 'b', KeyS: 'x', KeyA: 'y', KeyQ: 'l', KeyW: 'r', Enter: 'start', NumpadEnter: 'start', ShiftLeft: 'select', ShiftRight: 'select', Backspace: 'select'};
 function onKey(e) {
-  if (e.target.closest && e.target.closest('input')) return;
+  if (e.target.closest && e.target.closest('input, textarea')) return;
   const down = e.type === 'keydown';
-  if (e.code === 'Escape' && down) { menuOpen ? closeMenu() : openMenu(); e.preventDefault(); return; }
+  if (e.code === 'Escape' && down) { dlgOpen ? closeDlg() : openMenu(); e.preventDefault(); return; }
   if (menuOpen) return;
   if (down) unlockAudio();
   if (e.code === 'Space') { holdTurbo = down; e.preventDefault(); return; }
+  if (e.code === 'KeyF' && down) { cycleFocus(); return; }
   if (e.code === 'KeyP' && down && loaded) { paused = !paused; acc = 0; last = performance.now(); updatePauseBtn(); setStat(paused ? 'Pausiert' : '…'); return; }
   const k = KEYMAP[e.code]; if (!k || !loaded) return;
   if (e.code === 'Enter' && document.activeElement && document.activeElement.tagName === 'BUTTON') return;
@@ -1252,11 +1349,12 @@ function updatePauseBtn() {
   $('#pPause').setAttribute('aria-label', paused ? 'Weiter' : 'Pause');
   const b = $('#mPause');
   b.textContent = !loaded ? 'Spiel öffnen' : paused ? 'Weiterspielen (pausiert)' : 'Weiterspielen';
-  $('#mReset').disabled = !loaded; $('#mImp').disabled = !loaded;
+  $('#mReset').disabled = !loaded; $('#mImp').disabled = !loaded; $('#mCht').disabled = !loaded;
   $('#mExp').disabled = !loaded; $('#mExp').classList.remove('hid');
 }
-function openMenu() { menuOpen = true; updatePauseBtn(); $('#sheet').classList.remove('hid'); $('#mClose').focus(); }
-function closeMenu() { menuOpen = false; $('#sheet').classList.add('hid'); acc = 0; last = performance.now(); }
+function openMenu() { updatePauseBtn(); openDlg('sheet'); }
+function closeMenu() { closeDlg(); }
+function cycleFocus() { cfg.focus = {both: 'top', top: 'bottom', bottom: 'both'}[cfg.focus]; saveCfg(); applyCfg(); }
 $('#menuBtn').addEventListener('click', () => { unlockAudio(); openMenu(); });
 $('#pMenu').addEventListener('click', () => { unlockAudio(); openMenu(); });
 $('#cMenu').addEventListener('click', () => { unlockAudio(); openMenu(); });
@@ -1264,11 +1362,13 @@ $('#pPause').addEventListener('click', () => { if (!loaded) return; paused = !pa
 $('#pLayout').addEventListener('click', () => { cfg.layout1 = !cfg.layout1; saveCfg(); applyCfg(); });
 $('#cTurbo').addEventListener('click', () => { cfg.turbo = !cfg.turbo; saveCfg(); applyCfg(); });
 $('#mClose').addEventListener('click', closeMenu);
-$('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') closeMenu(); });
+$('#pFocus').addEventListener('click', cycleFocus);
 $('#mPause').addEventListener('click', () => { if (!loaded) { closeMenu(); $('#romIn').click(); return; } paused = false; updatePauseBtn(); closeMenu(); });
 $('#mOpen').addEventListener('click', () => { closeMenu(); $('#romIn').click(); });
 $('#mReset').addEventListener('click', () => { if (!loaded) return; closeMenu(); restartCurrent('Neu gestartet'); });
 document.querySelectorAll('[data-render]').forEach((b) => b.addEventListener('click', () => { cfg.render = b.dataset.render; saveCfg(); applyCfg(); }));
+document.querySelectorAll('[data-tspd]').forEach((b) => b.addEventListener('click', () => { cfg.turboSpeed = +b.dataset.tspd; saveCfg(); applyCfg(); }));
+document.querySelectorAll('[data-focus]').forEach((b) => b.addEventListener('click', () => { cfg.focus = b.dataset.focus; saveCfg(); applyCfg(); }));
 document.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', () => {
   const o = b.dataset.opt; cfg[o] = !cfg[o]; saveCfg(); applyCfg();
   if (o === 'sound') unlockAudio();
@@ -1276,22 +1376,304 @@ document.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click
 $('#openBtn').addEventListener('click', () => { unlockAudio(); $('#romIn').click(); });
 $('#romIn').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; openFile(f); });
 
-// last played
-function showLast(name) {
-  const b = $('#lastBtn');
-  b.textContent = 'Weiterspielen: ' + cleanName(name);
-  b.classList.remove('hid');
+
+// ---------- dialogs ----------
+let dlgOpen = null;
+function openDlg(id) {
+  if (dlgOpen && dlgOpen !== id) $('#' + dlgOpen).classList.add('hid');
+  dlgOpen = id; menuOpen = true;
+  $('#' + id).classList.remove('hid');
+  const x = $('#' + id + ' .x'); if (x) x.focus();
 }
+function closeDlg() {
+  if (dlgOpen) $('#' + dlgOpen).classList.add('hid');
+  dlgOpen = null; menuOpen = false; acc = 0; last = performance.now();
+}
+document.querySelectorAll('.dlg').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) closeDlg(); }));
+document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeDlg));
+
+// ---------- library ----------
+const u32le = (d, o) => (d[o] | d[o + 1] << 8 | d[o + 2] << 16 | d[o + 3] << 24) >>> 0;
+function bannerInfo(banner) {
+  // NDS-Banner: 32x32-Icon (4 bpp, 4x4 Kacheln), 16-Farben-Palette, Titel in UTF-16 (Deutsch ab 0x540, Englisch ab 0x340)
+  const out = {title: '', pub: '', icon: ''};
+  if (!banner || banner.length < 0x840) return out;
+  try {
+    const pal = [];
+    for (let k = 0; k < 16; k++) {
+      const c = banner[0x220 + 2 * k] | banner[0x221 + 2 * k] << 8;
+      pal.push([(c & 31) * 255 / 31 | 0, (c >> 5 & 31) * 255 / 31 | 0, (c >> 10 & 31) * 255 / 31 | 0]);
+    }
+    const cnv = document.createElement('canvas'); cnv.width = 32; cnv.height = 32;
+    const ctx = cnv.getContext('2d'); const img = ctx.createImageData(32, 32);
+    for (let t = 0; t < 16; t++) for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+      const byte = banner[0x20 + t * 32 + y * 4 + (x >> 1)];
+      const ci = x & 1 ? byte >> 4 : byte & 15;
+      const p = (((t >> 2) * 8 + y) * 32 + (t & 3) * 8 + x) * 4;
+      img.data[p] = pal[ci][0]; img.data[p + 1] = pal[ci][1]; img.data[p + 2] = pal[ci][2]; img.data[p + 3] = ci ? 255 : 0;
+    }
+    ctx.putImageData(img, 0, 0);
+    out.icon = cnv.toDataURL('image/png');
+    const rd = (o) => { let s = ''; for (let k = 0; k < 0x100; k += 2) { const c = banner[o + k] | banner[o + k + 1] << 8; if (!c) break; s += String.fromCharCode(c); } return s; };
+    const lines = (rd(0x540) || rd(0x340)).split('\n').map((x) => x.trim()).filter(Boolean);
+    if (lines.length > 1) { out.pub = lines.pop(); out.title = lines.join(' '); } else out.title = lines[0] || '';
+  } catch (e) {}
+  return out;
+}
+function romMeta(data, name) {
+  const bo = u32le(data, 0x68);
+  const banner = bo && bo + 0x840 <= data.length ? data.subarray(bo, bo + 0x840) : null;
+  return Object.assign({id: headerID(data, name), name, size: data.length}, bannerInfo(banner));
+}
+async function romMetaFromBlob(blob, name) {
+  const head = new Uint8Array(await blob.slice(0, 0x200).arrayBuffer());
+  const bo = u32le(head, 0x68);
+  const banner = bo && bo + 0x840 <= blob.size ? new Uint8Array(await blob.slice(bo, bo + 0x840).arrayBuffer()) : null;
+  return Object.assign({id: headerID(head, name), name, size: blob.size}, bannerInfo(banner));
+}
+async function idbDel(store, key) {
+  try {
+    const db = await idb();
+    await new Promise((res, rej) => { const tr = db.transaction(store, 'readwrite'); tr.objectStore(store).delete(key); tr.oncomplete = res; tr.onerror = () => rej(tr.error); });
+    return true;
+  } catch (e) { return false; }
+}
+async function idbAll(store, prefix) {
+  try {
+    const db = await idb();
+    return await new Promise((res, rej) => { const q = db.transaction(store).objectStore(store).getAll(IDBKeyRange.bound(prefix, prefix + '\uffff')); q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error); });
+  } catch (e) { return []; }
+}
+let curMeta = null;
+async function storeGame(data, name, meta) {
+  meta = meta || romMeta(data, name);
+  const old = await idbGet('roms', 'meta:' + meta.id);
+  meta.added = (old && old.added) || Date.now(); meta.played = Date.now();
+  let ok = true;
+  if (!old || old.size !== meta.size || !(await idbGet('roms', 'rom:' + meta.id))) ok = await idbPut('roms', 'rom:' + meta.id, new Blob([data]));
+  if (ok) { await idbPut('roms', 'meta:' + meta.id, meta); await idbPut('roms', 'lastId', meta.id); refreshLast(); }
+  return ok;
+}
+async function loadGameById(id) {
+  const blob = await idbGet('roms', 'rom:' + id), meta = await idbGet('roms', 'meta:' + id);
+  if (!blob) { toast('Dieses Spiel ist hier nicht mehr gespeichert.'); return; }
+  await startGame(new Uint8Array(await blob.arrayBuffer()), meta ? meta.name : 'Spiel.nds');
+}
+async function migrateLegacy() {
+  // ältere Version: nur ein Spiel unter "last"
+  const r = await idbGet('roms', 'last');
+  if (!r || !r.blob) return;
+  try {
+    const meta = await romMetaFromBlob(r.blob, r.name);
+    meta.added = meta.played = Date.now();
+    if (await idbPut('roms', 'rom:' + meta.id, r.blob)) {
+      await idbPut('roms', 'meta:' + meta.id, meta);
+      if (!(await idbGet('roms', 'lastId'))) await idbPut('roms', 'lastId', meta.id);
+      await idbDel('roms', 'last');
+    }
+  } catch (e) {}
+}
+const fmtSize = (n) => n >= 1048576 ? Math.round(n / 1048576) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+const fmtDate = (t) => new Date(t).toLocaleDateString('de-DE', {day: 'numeric', month: 'short'});
+async function refreshLast() {
+  const id = await idbGet('roms', 'lastId');
+  const m = id && await idbGet('roms', 'meta:' + id);
+  const b = $('#lastBtn');
+  if (m) { b.textContent = 'Weiterspielen: ' + (m.title || cleanName(m.name)); b.dataset.id = m.id; b.classList.remove('hid'); }
+  else b.classList.add('hid');
+  const all = await idbAll('roms', 'meta:');
+  $('#libBtn').classList.toggle('hid', !all.length);
+}
+async function renderLib() {
+  const list = (await idbAll('roms', 'meta:')).sort((a, b) => (b.played || 0) - (a.played || 0));
+  const box = $('#libList'); box.textContent = '';
+  if (!list.length) { const p = document.createElement('p'); p.textContent = 'Noch keine Spiele. Öffne ein Spiel – danach erscheint es hier automatisch.'; box.append(p); }
+  for (const m of list) {
+    const card = document.createElement('div'); card.className = 'gm';
+    const open = document.createElement('button'); open.type = 'button'; open.className = 'gmo';
+    const img = document.createElement('img'); img.alt = ''; img.width = 48; img.height = 48;
+    if (m.icon && m.icon.startsWith('data:image/png')) img.src = m.icon;
+    const tx = document.createElement('span');
+    const b = document.createElement('b'); b.textContent = m.title || cleanName(m.name);
+    const sm = document.createElement('small'); sm.textContent = [m.pub, fmtSize(m.size), m.played ? 'zuletzt ' + fmtDate(m.played) : ''].filter(Boolean).join(' · ');
+    tx.append(b, sm); open.append(img, tx);
+    open.addEventListener('click', () => { closeDlg(); unlockAudio(); loadGameById(m.id); });
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'gdel'; del.textContent = '×';
+    del.setAttribute('aria-label', 'Aus der Bibliothek entfernen');
+    del.addEventListener('click', async () => {
+      if (!del.classList.contains('arm')) {
+        del.classList.add('arm'); del.textContent = 'Entfernen?';
+        setTimeout(() => { del.classList.remove('arm'); del.textContent = '×'; }, 3000);
+        return;
+      }
+      await idbDel('roms', 'rom:' + m.id); await idbDel('roms', 'meta:' + m.id);
+      if ((await idbGet('roms', 'lastId')) === m.id) await idbDel('roms', 'lastId');
+      refreshLast(); renderLib();
+    });
+    card.append(open, del); box.append(card);
+  }
+  const info = $('#libInfo');
+  info.textContent = 'Spielstände bleiben erhalten, auch wenn du ein Spiel entfernst.';
+  try {
+    if (navigator.storage && navigator.storage.estimate) {
+      const e = await navigator.storage.estimate();
+      if (e.usage != null && e.quota) info.textContent += ' Belegt: ' + fmtSize(e.usage) + ' von ' + fmtSize(e.quota) + '.';
+    }
+  } catch (e) {}
+}
+function openLib() { openDlg('lib'); renderLib(); }
+$('#libBtn').addEventListener('click', () => { unlockAudio(); openLib(); });
+$('#mLib').addEventListener('click', openLib);
+$('#libAdd').addEventListener('click', () => { closeDlg(); $('#romIn').click(); });
 $('#lastBtn').addEventListener('click', async () => {
   const b = $('#lastBtn'); unlockAudio(); b.disabled = true;
-  try {
-    const r = await idbGet('roms', 'last');
-    if (r && r.blob) await startGame(new Uint8Array(await r.blob.arrayBuffer()), r.name);
-    else toast('Das letzte Spiel ist hier nicht mehr gespeichert.');
-  } catch (e) { toast('Spiel konnte nicht geladen werden.'); }
+  try { await loadGameById(b.dataset.id); } catch (e) { toast('Spiel konnte nicht geladen werden.'); }
   b.disabled = false;
 });
-idbGet('roms', 'last').then((r) => { if (r && r.blob) { lastMeta = {name: r.name, size: r.size}; showLast(r.name); } });
+const migP = migrateLegacy().then(refreshLast);
+
+// ---------- cheats (Action Replay DS) ----------
+// Interpreter nach DeSmuME (cheatSystem.cpp, CHEATS::ARparser), läuft nach jedem Frame auf dem Hauptspeicher.
+let cheats = [], chtCompiled = [], ramPtr = 0, heapDV = null, kiReg = 0x3FF, exReg = 0x7F;
+function parseCode(text) {
+  const h = String(text).match(/[0-9a-fA-F]{8}/g) || [];
+  if (!h.length || h.length % 2) return null;
+  const out = [];
+  for (let k = 0; k < h.length; k += 2) out.push([parseInt(h[k], 16) >>> 0, parseInt(h[k + 1], 16) >>> 0]);
+  return out;
+}
+function compileCheats() { chtCompiled = cheats.filter((c) => c.on).map((c) => parseCode(c.code)).filter(Boolean); }
+function mr(bits, a) {
+  a >>>= 0;
+  if (a >>> 24 === 2) {
+    const o = ramPtr + (a & 0x3FFFFF);
+    if (bits === 32) return heapDV.getUint32(o & ~3, true);
+    if (bits === 16) return heapDV.getUint16(o & ~1, true);
+    return heapDV.getUint8(o);
+  }
+  if ((a & ~3) === 0x04000130) { const v = kiReg; return bits === 8 ? (a & 1 ? v >> 8 : v) & 0xFF : v; }
+  if ((a & ~1) === 0x04000136) return bits === 8 && (a & 1) ? 0 : exReg;
+  return 0;
+}
+function mw(bits, a, v) {
+  a >>>= 0;
+  if (a >>> 24 !== 2) return;
+  const o = ramPtr + (a & 0x3FFFFF);
+  if (bits === 32) heapDV.setUint32(o & ~3, v >>> 0, true);
+  else if (bits === 16) heapDV.setUint16(o & ~1, v & 0xFFFF, true);
+  else heapDV.setUint8(o, v & 0xFF);
+}
+function arRun(L) {
+  let status = 0, offset = 0, data = 0, lpStatus = 0, lpIdx = 0, lpIt = 0, lpTop = 0;
+  for (let i = 0; i < L.length; i++) {
+    const hi = L[i][0], lo = L[i][1];
+    let type = hi >>> 28;
+    if (type === 0xC || type === 0xD) type = hi >>> 24;
+    const skip = status & 1;
+    if (type >= 3 && type <= 0xA) status = ((status << 1) | 1) >>> 0;
+    if (type === 0xD0 || type === 0xD1 || type === 0xD2 || type === 0xC5) { /* immer ausführen */ }
+    else if (type === 0xE) { if (skip) { i += Math.floor((lo + 7) / 8); continue; } }
+    else if (skip) continue;
+    const x = (hi & 0x0FFFFFFF) >>> 0;
+    switch (type) {
+      case 0x0: mw(32, x + offset, lo); break;
+      case 0x1: mw(16, x + offset, lo); break;
+      case 0x2: mw(8, x + offset, lo); break;
+      case 0x3: case 0x4: case 0x5: case 0x6: {
+        const v = mr(32, x || offset);
+        if ((type === 3 && lo > v) || (type === 4 && lo < v) || (type === 5 && lo === v) || (type === 6 && lo !== v)) status &= ~1;
+        break;
+      }
+      case 0x7: case 0x8: case 0x9: case 0xA: {
+        const y = lo & 0xFFFF, v = (~(lo >>> 16) & mr(16, x || offset)) & 0xFFFF;
+        if ((type === 7 && y > v) || (type === 8 && y < v) || (type === 9 && y === v) || (type === 0xA && y !== v)) status &= ~1;
+        break;
+      }
+      case 0xB: offset = mr(32, x + offset); break;
+      case 0xC0: lpIdx = 0; lpIt = lo; lpTop = i; lpStatus = status; break;
+      case 0xC6: mw(32, lo, offset); break;
+      case 0xD0: status >>>= 1; break;
+      case 0xD1: status = lpStatus; if (lpIdx < lpIt) { lpIdx++; i = lpTop; } break;
+      case 0xD2:
+        status = lpStatus;
+        if (lpIdx < lpIt) { lpIdx++; i = lpTop; } else { status = offset = data = lpStatus = lpIdx = lpIt = lpTop = 0; }
+        break;
+      case 0xD3: offset = lo; break;
+      case 0xD4: data = (data + lo) >>> 0; break;
+      case 0xD5: data = lo; break;
+      case 0xD6: mw(32, lo + offset, data); offset = (offset + 4) >>> 0; break;
+      case 0xD7: mw(16, lo + offset, data); offset = (offset + 2) >>> 0; break;
+      case 0xD8: mw(8, lo + offset, data); offset = (offset + 1) >>> 0; break;
+      case 0xD9: data = mr(32, lo + offset); break;
+      case 0xDA: data = mr(16, lo + offset); break;
+      case 0xDB: data = mr(8, lo + offset); break;
+      case 0xDC: offset = (offset + lo) >>> 0; break;
+      case 0xE: {
+        let addr = (x + offset) >>> 0, y = lo, t = 0, b = 0;
+        if (y > 0) i++;
+        while (y >= 4) { if (i >= L.length) break; const tmp = L[i][t]; if (t === 1) i++; t ^= 1; mw(32, addr, tmp); addr += 4; y -= 4; }
+        while (y > 0) { if (i >= L.length) break; mw(8, addr, L[i][t] >>> b); addr += 1; y -= 1; b += 8; }
+        if (t === 0) i--;
+        break;
+      }
+      case 0xF: {
+        let src = offset >>> 0, dst = x, y = lo;
+        while (y >= 4) { mw(32, dst, mr(32, src)); src += 4; dst += 4; y -= 4; }
+        while (y > 0) { mw(8, dst, mr(8, src)); src += 1; dst += 1; y -= 1; }
+        break;
+      }
+      default: break;
+    }
+  }
+}
+function applyCheats(keys) {
+  if (!chtCompiled.length || !heapDV) return;
+  let ki = 0x3FF;
+  [['a', 0], ['b', 1], ['select', 2], ['start', 3], ['right', 4], ['left', 5], ['up', 6], ['down', 7], ['r', 8], ['l', 9]].forEach(([k, b]) => { if (keys & BIT[k]) ki &= ~(1 << b); });
+  let ex = 0x7F; if (keys & BIT.x) ex &= ~1; if (keys & BIT.y) ex &= ~2; if (touched) ex &= ~0x40;
+  kiReg = ki; exReg = ex;
+  for (const L of chtCompiled) { try { arRun(L); } catch (e) {} }
+}
+async function loadCheats() {
+  const c = await idbGet('saves', 'cht:' + gameID);
+  cheats = Array.isArray(c) ? c : [];
+  compileCheats();
+}
+const saveCheats = () => idbPut('saves', 'cht:' + gameID, cheats);
+function renderCheats() {
+  $('#chtGame').textContent = loaded ? 'Für: ' + gameName : 'Starte zuerst ein Spiel.';
+  const box = $('#chtList'); box.textContent = '';
+  if (!cheats.length) { const p = document.createElement('p'); p.textContent = 'Noch keine Cheats für dieses Spiel.'; box.append(p); }
+  cheats.forEach((c, k) => {
+    const row = document.createElement('div'); row.className = 'chi';
+    const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'chs'; sw.setAttribute('aria-pressed', String(!!c.on));
+    sw.setAttribute('aria-label', (c.on ? 'Ausschalten: ' : 'Einschalten: ') + c.name);
+    sw.append(Object.assign(document.createElement('span'), {className: 'sw'}));
+    sw.addEventListener('click', () => { c.on = !c.on; compileCheats(); saveCheats(); renderCheats(); });
+    const nm = document.createElement('span'); nm.className = 'chn'; nm.textContent = c.name;
+    const n = (parseCode(c.code) || []).length;
+    const sm = document.createElement('small'); sm.textContent = n + (n === 1 ? ' Zeile' : ' Zeilen'); nm.append(sm);
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'gdel'; del.textContent = '×';
+    del.setAttribute('aria-label', 'Cheat löschen: ' + c.name);
+    del.addEventListener('click', () => {
+      if (!del.classList.contains('arm')) { del.classList.add('arm'); del.textContent = 'Löschen?'; setTimeout(() => { del.classList.remove('arm'); del.textContent = '×'; }, 3000); return; }
+      cheats.splice(k, 1); compileCheats(); saveCheats(); renderCheats();
+    });
+    row.append(sw, nm, del); box.append(row);
+  });
+  $('#chtAdd').disabled = !loaded;
+}
+$('#mCht').addEventListener('click', () => { openDlg('cht'); renderCheats(); });
+$('#chtAdd').addEventListener('click', () => {
+  if (!loaded) return;
+  const code = $('#chtCode').value, name = $('#chtName').value.trim() || 'Cheat ' + (cheats.length + 1);
+  const parsed = parseCode(code);
+  if (!parsed) { toast('Der Code sieht nicht richtig aus: Es braucht Paare aus je zwei 8-stelligen Hex-Zahlen.', 4500); return; }
+  cheats.push({name: name.slice(0, 60), code: parsed.map((p) => p.map((v) => v.toString(16).toUpperCase().padStart(8, '0')).join(' ')).join('\n'), on: true});
+  compileCheats(); saveCheats();
+  $('#chtCode').value = ''; $('#chtName').value = '';
+  renderCheats(); toast('Cheat aktiv');
+});
 
 // export / import saves
 function safeFile(n) { return n.replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim() || 'Spielstand'; }
