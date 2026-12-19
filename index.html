@@ -976,7 +976,9 @@ function standaloneGap() {
   if (!sa) return;
   const portrait = innerWidth <= Math.min(screen.width, screen.height) + 2;
   const key = innerWidth + (portrait ? 'p' : 'l');
-  if (!gapCache || gapCache.key !== key) {
+  // Messen, solange die App nicht vergrößert ist (iOS verkleinert die Höhe oft erst nach dem Start);
+  // ist sie vergrößert, nur nach dem Drehen neu messen.
+  if (!gapCache || gapCache.key !== key || !root.classList.contains('fullh')) {
     root.classList.remove('fullh');
     const sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
     gapCache = {key, sh, gap: Math.max(0, Math.round(sh - innerHeight))};
@@ -1984,7 +1986,7 @@ $('#chtIn').addEventListener('change', async (e) => {
 });
 
 // ---------- updates ----------
-const APP_VER = 'ds-emulator-v11';
+const APP_VER = 'ds-emulator-v12';
 let updWorker = null, updClicked = false;
 function showUpdate(w) {
   updWorker = w;
