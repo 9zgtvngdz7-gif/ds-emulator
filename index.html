@@ -204,6 +204,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .pnl textarea{font-family:ui-monospace,Menlo,Consolas,monospace;resize:vertical}
 .pnl input::placeholder,.pnl textarea::placeholder{color:rgba(255,255,255,.55)}
 #screens{position:relative}
+html.fullh,.fullh body,.fullh #dev{height:var(--apph)!important}
 .pnl input[type=search]{display:block;width:100%;margin-top:8px;border:0;border-radius:10px;padding:10px 12px;font:16px/1.4 Rubik,system-ui,sans-serif;background:rgba(255,255,255,.12);color:#fff}
 .cbar{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .cbar .row{justify-content:center;font-size:15px}
@@ -245,6 +246,8 @@ summary{cursor:pointer;font-size:14px;padding:6px 0}
     <button class="row" type="button" data-opt="layout1" aria-pressed="true">Layout 1: schwarz, randlose Bildschirme<span class="sw"></span></button>
     <button class="row" type="button" data-opt="bigTop" aria-pressed="true">Oberer Bildschirm größer (Layout 2)<span class="sw"></span></button>
     <button class="row" type="button" data-opt="pad" aria-pressed="true">Bildschirmtasten<span class="sw"></span></button>
+    <button class="row hid" id="fullRow" type="button" data-opt="fullH" aria-pressed="true">Ganze Bildschirmhöhe nutzen<span class="sw"></span></button>
+    <p class="hid" id="fullTip">Nutzt auch den Streifen ganz unten, den iOS bei Apps auf dem Home-Bildschirm frei lässt. Falls dadurch unten etwas abgeschnitten wird, schalte es hier aus.</p>
     <h3>Fokus-Modus</h3>
     <div class="seg" role="group" aria-label="Fokus-Modus"><button type="button" data-focus="both">Beide</button><button type="button" data-focus="top">Nur oben</button><button type="button" data-focus="bottom">Nur unten</button></div>
     <p>Zeigt nur einen Bildschirm, dafür so groß wie möglich. Umschalten auch über das Bildschirm-Symbol oben rechts oder die Taste <kbd>F</kbd>.</p>
@@ -696,7 +699,7 @@ const COOKIE = '|-DESMUME SAVE-|';
 const SAVE_TYPES = {512: [1, 1], 8192: [2, 2], 32768: [4, 2], 65536: [3, 2], 262144: [5, 3], 524288: [6, 3], 1048576: [7, 3], 2097152: [8, 3], 4194304: [9, 3], 8388608: [10, 3], 16777216: [11, 3], 33554432: [12, 3], 67108864: [13, 3]};
 
 // ---------- settings ----------
-const cfg = {sound: true, turbo: false, swap: false, sharp: false, pad: true, bigTop: true, layout1: true, eco: false};
+const cfg = {sound: true, turbo: false, swap: false, sharp: false, pad: true, bigTop: true, layout1: true, eco: false, fullH: true};
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('dsemu-cfg') || '{}')); } catch (e) {}
 if (!['sharp', 'smooth', 'xbr', 'retro'].includes(cfg.render)) cfg.render = cfg.smooth ? 'smooth' : 'sharp';
 if (![2, 3, 4].includes(cfg.turboSpeed)) cfg.turboSpeed = 3;
@@ -965,12 +968,18 @@ function applyCfg() {
   if (loaded) drawScreens();
 }
 function standaloneGap() {
+  // iOS-Fehler bei Home-Bildschirm-Apps: die gemeldete Höhe ist um die Statusleiste zu klein, unten bleibt ein Streifen.
+  // "Ganze Bildschirmhöhe": die App wird bewusst bildschirmhoch gemacht und malt in den Streifen (nur Hochformat).
   const sa = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   if (!sa) return;
   const portrait = innerHeight >= innerWidth;
   const sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
   const gap = Math.max(0, Math.round(sh - innerHeight));
-  root.style.setProperty('--sab', gap > 0 ? 'max(0px, calc(env(safe-area-inset-bottom) - ' + gap + 'px))' : 'env(safe-area-inset-bottom)');
+  if (gap > 0) $('#fullRow').classList.remove('hid'), $('#fullTip').classList.remove('hid');
+  const full = gap > 0 && portrait && cfg.fullH;
+  root.classList.toggle('fullh', full);
+  if (full) { root.style.setProperty('--apph', sh + 'px'); root.style.setProperty('--sab', 'env(safe-area-inset-bottom)'); }
+  else root.style.setProperty('--sab', gap > 0 ? 'max(0px, calc(env(safe-area-inset-bottom) - ' + gap + 'px))' : 'env(safe-area-inset-bottom)');
 }
 function fit() {
   standaloneGap();
@@ -1967,7 +1976,7 @@ $('#chtIn').addEventListener('change', async (e) => {
 });
 
 // ---------- updates ----------
-const APP_VER = 'ds-emulator-v9';
+const APP_VER = 'ds-emulator-v10';
 let updWorker = null, updClicked = false;
 function showUpdate(w) {
   updWorker = w;
