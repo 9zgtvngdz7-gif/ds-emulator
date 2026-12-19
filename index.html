@@ -204,6 +204,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .pnl textarea{font-family:ui-monospace,Menlo,Consolas,monospace;resize:vertical}
 .pnl input::placeholder,.pnl textarea::placeholder{color:rgba(255,255,255,.55)}
 #screens{position:relative}
+.pnl input[type=search]{display:block;width:100%;margin-top:8px;border:0;border-radius:10px;padding:10px 12px;font:16px/1.4 Rubik,system-ui,sans-serif;background:rgba(255,255,255,.12);color:#fff}
+.cbar{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cbar .row{justify-content:center;font-size:15px}
+#chtClr.arm{background:var(--acc);font-weight:700}
+#upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translateX(-50%);z-index:45;width:min(420px,calc(100% - 24px));background:#0b0e2a;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+#upd p{margin:0 0 10px;font-size:15px;line-height:1.4}
+#upd div{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#upd button{border:0;border-radius:999px;min-height:44px;padding:0 16px;font-size:15px;background:rgba(255,255,255,.14)}
+#upd #updNow{background:var(--acc);font-weight:700}
 .L1 .pnl{background:#17181f}.L1 .dlg{background:rgba(0,0,0,.6)}
 .hid0 #s0,.hid1 #s1{display:none}
 .p1.foc .shl,.p1.foc .shr{display:grid}
@@ -247,7 +256,7 @@ summary{cursor:pointer;font-size:14px;padding:6px 0}
     <h3>Tastatur und Gamepad</h3>
     <p><kbd>Pfeile</kbd> Steuerkreuz · <kbd>X</kbd> A · <kbd>Y</kbd>/<kbd>Z</kbd> B · <kbd>S</kbd> X · <kbd>A</kbd> Y · <kbd>Q</kbd> L · <kbd>W</kbd> R · <kbd>Enter</kbd> Start · <kbd>Shift</kbd> Select · <kbd>Leertaste</kbd> Turbo halten · <kbd>Esc</kbd> Menü. Der untere Bildschirm reagiert auf Maus und Finger. Gamepads werden automatisch erkannt.</p>
     <h3>Über</h3>
-    <p>Die Emulation übernimmt <a href="https://github.com/TASEmulators/desmume">DeSmuME</a> (GPLv2) als WebAssembly-Port von <a href="https://github.com/44670/desmume-wasm">desmume-wasm</a>, eingebettet über <a href="https://github.com/js-emulators/desmond">Desmond</a>. Cheats: Action-Replay-Interpreter nach dem Vorbild von DeSmuME. Upscaling: <a href="https://github.com/libretro/glsl-shaders">xBR-lv2-Shader</a> von Hyllian (MIT-Lizenz). Den vollständigen Lizenztext findest du unten. Diese Offline-Version läuft komplett aus dieser einen Datei, ohne Internet. Spiele sind nicht enthalten – nutze nur Dateien, die du selbst besitzt.</p>
+    <p>Die Emulation übernimmt <a href="https://github.com/TASEmulators/desmume">DeSmuME</a> (GPLv2) als WebAssembly-Port von <a href="https://github.com/44670/desmume-wasm">desmume-wasm</a>, eingebettet über <a href="https://github.com/js-emulators/desmond">Desmond</a>. Cheats: Action-Replay-Interpreter und usrcheat.dat-Leser nach dem Vorbild von DeSmuME. <span id="appVer"></span> Upscaling: <a href="https://github.com/libretro/glsl-shaders">xBR-lv2-Shader</a> von Hyllian (MIT-Lizenz). Den vollständigen Lizenztext findest du unten. Diese Offline-Version läuft komplett aus dieser einen Datei, ohne Internet. Spiele sind nicht enthalten – nutze nur Dateien, die du selbst besitzt.</p>
     <details><summary>Lizenztext (GNU GPL Version 2)</summary><pre class="lic">                    GNU GENERAL PUBLIC LICENSE
                        Version 2, June 1991
 
@@ -602,7 +611,12 @@ Public License instead of this License.
   <div class="pnl">
     <h2><span id="cTtl">Cheats</span><button class="x" data-close type="button" aria-label="Cheats schließen">×</button></h2>
     <p id="chtGame"></p>
+    <button class="row" id="chtImp" type="button">Cheat-Liste importieren</button>
+    <p>Unterstützt: usrcheat.dat (R4-Datenbank, auch verschlüsselt), cheats.xml, DeSmuME (.dct), melonDS (.mch), RetroArch (.cht) oder einfacher Text mit Name und Codezeilen, auch als ZIP. Aus großen Datenbanken werden nur die Cheats für dein Spiel übernommen, alle zunächst ausgeschaltet.</p>
+    <input type="search" id="chtFilter" class="hid" placeholder="Cheats durchsuchen" autocomplete="off" aria-label="Cheats durchsuchen">
     <div id="chtList"></div>
+    <div id="chtBar" class="cbar hid"><button class="row" id="chtOff" type="button">Alle ausschalten</button><button class="row" id="chtClr" type="button">Alle löschen</button></div>
+    <input type="file" id="chtIn" class="hid">
     <h3>Neuer Cheat</h3>
     <input type="text" id="chtName" placeholder="Name, z. B. Unendlich Geld" autocomplete="off" maxlength="60">
     <textarea id="chtCode" rows="5" placeholder="Action-Replay-Code, zum Beispiel&#10;94000130 FCFF0000&#10;..." spellcheck="false" autocomplete="off" autocapitalize="characters"></textarea>
@@ -611,6 +625,7 @@ Public License instead of this License.
   </div>
 </div>
 <div id="drop" class="hid">Datei loslassen zum Öffnen</div>
+<div id="upd" class="hid" role="alertdialog" aria-labelledby="updMsg"><p id="updMsg">Neue Version verfügbar.</p><div><button type="button" id="updLater">Später</button><button type="button" id="updNow">Jetzt aktualisieren</button></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="romIn" class="hid">
 <input type="file" id="savIn" class="hid">
@@ -1640,16 +1655,27 @@ async function loadCheats() {
   compileCheats();
 }
 const saveCheats = () => idbPut('saves', 'cht:' + gameID, cheats);
+function chtSummary() {
+  const on = cheats.filter((c) => c.on).length;
+  $('#chtGame').textContent = loaded ? 'Für: ' + gameName + (cheats.length ? ' · ' + cheats.length + ' Cheats, ' + on + ' aktiv' : '') : 'Starte zuerst ein Spiel.';
+}
 function renderCheats() {
-  $('#chtGame').textContent = loaded ? 'Für: ' + gameName : 'Starte zuerst ein Spiel.';
+  chtSummary();
+  const fl = $('#chtFilter'), q = fl.value.trim().toLowerCase();
+  fl.classList.toggle('hid', cheats.length < 8);
+  $('#chtBar').classList.toggle('hid', !cheats.length);
   const box = $('#chtList'); box.textContent = '';
   if (!cheats.length) { const p = document.createElement('p'); p.textContent = 'Noch keine Cheats für dieses Spiel.'; box.append(p); }
-  cheats.forEach((c, k) => {
+  const frag = document.createDocumentFragment(); let shown = 0;
+  for (const c of cheats) {
+    if (q && !c.name.toLowerCase().includes(q)) continue;
+    shown++;
     const row = document.createElement('div'); row.className = 'chi';
-    const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'chs'; sw.setAttribute('aria-pressed', String(!!c.on));
-    sw.setAttribute('aria-label', (c.on ? 'Ausschalten: ' : 'Einschalten: ') + c.name);
+    const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'chs';
+    const setSw = () => { sw.setAttribute('aria-pressed', String(!!c.on)); sw.setAttribute('aria-label', (c.on ? 'Ausschalten: ' : 'Einschalten: ') + c.name); };
+    setSw();
     sw.append(Object.assign(document.createElement('span'), {className: 'sw'}));
-    sw.addEventListener('click', () => { c.on = !c.on; compileCheats(); saveCheats(); renderCheats(); });
+    sw.addEventListener('click', () => { c.on = !c.on; setSw(); compileCheats(); saveCheats(); chtSummary(); });
     const nm = document.createElement('span'); nm.className = 'chn'; nm.textContent = c.name;
     const n = (parseCode(c.code) || []).length;
     const sm = document.createElement('small'); sm.textContent = n + (n === 1 ? ' Zeile' : ' Zeilen'); nm.append(sm);
@@ -1657,12 +1683,22 @@ function renderCheats() {
     del.setAttribute('aria-label', 'Cheat löschen: ' + c.name);
     del.addEventListener('click', () => {
       if (!del.classList.contains('arm')) { del.classList.add('arm'); del.textContent = 'Löschen?'; setTimeout(() => { del.classList.remove('arm'); del.textContent = '×'; }, 3000); return; }
-      cheats.splice(k, 1); compileCheats(); saveCheats(); renderCheats();
+      cheats.splice(cheats.indexOf(c), 1); compileCheats(); saveCheats(); renderCheats();
     });
-    row.append(sw, nm, del); box.append(row);
-  });
-  $('#chtAdd').disabled = !loaded;
+    row.append(sw, nm, del); frag.append(row);
+  }
+  box.append(frag);
+  if (q && !shown) { const p = document.createElement('p'); p.textContent = 'Keine Treffer.'; box.append(p); }
+  $('#chtAdd').disabled = !loaded; $('#chtImp').disabled = !loaded;
 }
+$('#chtFilter').addEventListener('input', renderCheats);
+$('#chtOff').addEventListener('click', () => { cheats.forEach((c) => { c.on = false; }); compileCheats(); saveCheats(); renderCheats(); });
+$('#chtClr').addEventListener('click', () => {
+  const b = $('#chtClr');
+  if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = 'Wirklich alle löschen?'; setTimeout(() => { b.classList.remove('arm'); b.textContent = 'Alle löschen'; }, 3000); return; }
+  b.classList.remove('arm'); b.textContent = 'Alle löschen';
+  cheats = []; compileCheats(); saveCheats(); $('#chtFilter').value = ''; renderCheats();
+});
 $('#mCht').addEventListener('click', () => { openDlg('cht'); renderCheats(); });
 $('#chtAdd').addEventListener('click', () => {
   if (!loaded) return;
@@ -1674,6 +1710,262 @@ $('#chtAdd').addEventListener('click', () => {
   $('#chtCode').value = ''; $('#chtName').value = '';
   renderCheats(); toast('Cheat aktiv');
 });
+
+// ---------- Cheat-Listen importieren ----------
+// Formate: R4 usrcheat.dat (auch verschlüsselt, Leser nach DeSmuME CHEATSEXPORT), cheats.xml (R4/codelist),
+// DeSmuME .dct, melonDS .mch, RetroArch .cht und einfacher Text (Name, darunter Codezeilen).
+let crcT = null;
+function crc32(u8) {
+  if (!crcT) {
+    crcT = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; crcT[n] = c >>> 0; }
+  }
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < u8.length; i++) c = crcT[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function r4dec(buf, len, n) {
+  // R4-Entschlüsselung je 512-Byte-Block, Schlüssel = Blocknummer (nach DeSmuME CHEATSEXPORT::R4decrypt)
+  const B = (v, s) => (v >>> s) & 1;
+  for (let r = 0; r < len; r += 512, n++) {
+    let key = (n ^ 0x484A) & 0xFFFF;
+    for (let i = 0; i < 512 && i < len - r; i++) {
+      let xr = 0;
+      if (key & 0x4000) xr |= 0x80; if (key & 0x1000) xr |= 0x40; if (key & 0x0800) xr |= 0x20; if (key & 0x0200) xr |= 0x10;
+      if (key & 0x0080) xr |= 0x08; if (key & 0x0040) xr |= 0x04; if (key & 0x0002) xr |= 0x02; if (key & 0x0001) xr |= 0x01;
+      const b = buf[r + i];
+      const k = (((b << 8) ^ key) << 16) >>> 0;
+      let x = k; for (let j = 1; j < 32; j++) x = (x ^ (k >>> j)) >>> 0;
+      key = 0;
+      if (B(x, 23)) key |= 0x8000; if (B(k, 22)) key |= 0x4000; if (B(k, 21)) key |= 0x2000; if (B(k, 20)) key |= 0x1000;
+      if (B(k, 19)) key |= 0x0800; if (B(k, 18)) key |= 0x0400;
+      if (B(k, 17) !== B(x, 31)) key |= 0x0200; if (B(k, 16) !== B(x, 30)) key |= 0x0100;
+      if (B(k, 30) !== B(k, 29)) key |= 0x0080; if (B(k, 29) !== B(k, 28)) key |= 0x0040;
+      if (B(k, 28) !== B(k, 27)) key |= 0x0020; if (B(k, 27) !== B(k, 26)) key |= 0x0010;
+      if (B(k, 26) !== B(k, 25)) key |= 0x0008; if (B(k, 25) !== B(k, 24)) key |= 0x0004;
+      if (B(k, 25) !== B(x, 26)) key |= 0x0002; if (B(k, 24) !== B(x, 25)) key |= 0x0001;
+      buf[r + i] = b ^ xr;
+    }
+  }
+}
+const R4_ID = 'R4 CheatCode';
+const asc = (u8) => String.fromCharCode.apply(null, Array.from(u8));
+function isR4(u8) {
+  if (u8.length < 0x110) return 0;
+  if (asc(u8.subarray(0, 12)) === R4_ID) return 1;
+  const t = u8.slice(0, 12); r4dec(t, 12, 0);
+  return asc(t) === R4_ID ? 2 : 0;
+}
+const fmtCode = (pairs) => pairs.map((p) => p.map((v) => (v >>> 0).toString(16).toUpperCase().padStart(8, '0')).join(' ')).join('\n');
+const mkCheat = (name, pairs) => ({name: String(name || 'Cheat').replace(/\s+/g, ' ').trim().slice(0, 120) || 'Cheat', code: fmtCode(pairs), on: false});
+function importR4(u8, code4, crc) {
+  const enc = isR4(u8) === 2;
+  const blocks = new Map();
+  const blk = (b) => { if (!blocks.has(b)) { const s = u8.slice(b * 512, b * 512 + 512); if (enc) r4dec(s, s.length, b); blocks.set(b, s); } return blocks.get(b); };
+  const rd = (off, len) => {
+    if (!enc) return u8.subarray(off, off + len);
+    const out = new Uint8Array(len);
+    for (let k = 0; k < len; k++) { const o = off + k; out[k] = blk(o >> 9)[o & 511] || 0; }
+    return out;
+  };
+  const u32 = (a, o) => (a[o] | a[o + 1] << 8 | a[o + 2] << 16 | a[o + 3] << 24) >>> 0;
+  let hit = null, loose = null;
+  for (let k = 0; k < 200000; k++) {
+    const pos = 0x100 + k * 16;
+    if (pos + 32 > u8.length) break;
+    const e = rd(pos, 32);
+    const addr = u32(e, 8), next = u32(e, 24);
+    if (!addr) break;
+    if (asc(e.subarray(0, 4)) === code4) {
+      const ent = {addr, size: next ? next - addr : u8.length - addr};
+      if (u32(e, 4) === crc) { hit = ent; break; }
+      if (!loose) loose = ent;
+    }
+  }
+  const ent = hit || loose;
+  if (!ent || ent.size <= 0 || ent.addr >= u8.length) return {list: [], msg: 'In der Cheat-Datenbank gibt es keine Einträge für dieses Spiel (Code ' + code4 + ').'};
+  const encOff = enc ? ent.addr % 512 : 0;
+  const base = ent.addr - encOff, size = Math.min(ent.size + encOff, u8.length - base);
+  const data = new Uint8Array(size + 8);
+  data.set(u8.subarray(base, base + size));
+  if (enc) r4dec(data, size, base >> 9);
+  const dv = new DataView(data.buffer);
+  const w = (o) => (o + 4 <= data.length ? dv.getUint32(o, true) : 0);
+  const td = new TextDecoder('utf-8');
+  const cstr = (o) => { let e = o; while (e < data.length && data[e]) e++; return [td.decode(data.subarray(o, e)), e]; };
+  const al4 = (o) => (o + 3) & ~3;
+  const [, te] = cstr(encOff);
+  let cmd = (te + 4) & ~3;
+  const num = w(cmd) & 0x0FFFFFFF;
+  cmd += 36;
+  const list = [];
+  let pos = 0, guard = 0;
+  while (pos < num && cmd < size && guard++ < 100000) {
+    let folderNum = 1, folder = '';
+    if (((w(cmd) & 0xF0000000) >>> 0) === 0x10000000) {
+      folderNum = w(cmd) & 0x00FFFFFF;
+      let fe, ne; [folder, fe] = cstr(cmd + 4); [, ne] = cstr(fe + 1);
+      pos++;
+      cmd = al4(ne + 1);
+    }
+    for (let i = 0; i < folderNum && cmd < size; i++) {
+      let ce, ne, name, note;
+      [name, ce] = cstr(cmd + 4); [note, ne] = cstr(ce + 1);
+      let cd = al4(ne + 1);
+      const n = w(cd) >>> 1; cd += 4;
+      if (n > 0 && n <= 1024 && cd + n * 8 <= data.length) {
+        const pairs = [];
+        for (let j = 0; j < n; j++) pairs.push([w(cd + j * 8), w(cd + j * 8 + 4)]);
+        list.push(mkCheat((folder ? folder + ': ' : '') + name + (note ? ' | ' + note : ''), pairs));
+      }
+      pos++;
+      const step = ((w(cmd) & 0x00FFFFFF) + 1) * 4;
+      if (step <= 4) { pos = num; break; }
+      cmd += step;
+    }
+  }
+  return {list, note: hit ? '' : 'Spielversion nicht exakt bestätigt (andere Prüfsumme).'};
+}
+function importXML(text, code4, crc) {
+  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw new Error('XML konnte nicht gelesen werden');
+  const kid = (el, tag) => { for (const c of el.children) if (c.tagName.toLowerCase() === tag) return c.textContent.trim(); return ''; };
+  const games = Array.from(doc.getElementsByTagName('game'));
+  let scope = doc.documentElement, note = '';
+  if (games.length) {
+    const crcHex = crc.toString(16).toUpperCase().padStart(8, '0');
+    const gid = (g) => kid(g, 'gameid').toUpperCase();
+    scope = games.find((g) => gid(g).startsWith(code4) && gid(g).includes(crcHex)) || games.find((g) => gid(g).startsWith(code4));
+    if (!scope) return {list: [], msg: 'In der XML-Datei gibt es keine Cheats für dieses Spiel (Code ' + code4 + ').'};
+    if (!gid(scope).includes(crcHex)) note = 'Spielversion nicht exakt bestätigt (andere Prüfsumme).';
+  }
+  const list = [];
+  for (const ch of scope.getElementsByTagName('cheat')) {
+    const pairs = parseCode(kid(ch, 'codes') || kid(ch, 'code'));
+    if (!pairs) continue;
+    const par = ch.parentElement, folder = par && par.tagName.toLowerCase() === 'folder' ? kid(par, 'name') : '';
+    const nt = kid(ch, 'note');
+    list.push(mkCheat((folder ? folder + ': ' : '') + kid(ch, 'name') + (nt ? ' | ' + nt : ''), pairs));
+  }
+  return {list, note};
+}
+function importRetroArch(text) {
+  const m = {};
+  for (const line of text.split(/\r?\n/)) {
+    const r = /^\s*cheat(\d+)_(desc|code|enable)\s*=\s*"?(.*?)"?\s*$/i.exec(line);
+    if (r) (m[r[1]] = m[r[1]] || {})[r[2].toLowerCase()] = r[3];
+  }
+  return Object.keys(m).sort((a, b) => a - b).map((k) => { const p = parseCode((m[k].code || '').replace(/\+/g, ' ')); return p && mkCheat(m[k].desc || 'Cheat ' + k, p); }).filter(Boolean);
+}
+function importDCT(text) {
+  const list = [];
+  for (const line of text.split(/\r?\n/)) {
+    const r = /^\s*(AR|DS)\s+([01])\s+([^;]*)(?:;(.*))?$/i.exec(line);
+    if (!r) continue;
+    const hex = (r[3].match(/[0-9a-fA-F]+/g) || []).join('');
+    if (!hex || hex.length % 16) continue;
+    let pairs = [];
+    for (let k = 0; k < hex.length; k += 16) pairs.push([parseInt(hex.substr(k, 8), 16) >>> 0, parseInt(hex.substr(k + 8, 8), 16) >>> 0]);
+    if (r[1].toUpperCase() === 'DS') {
+      // DeSmuME-interne Schreib-Codes: Größe im obersten Nibble -> in AR-Schreibbefehle umwandeln
+      pairs = pairs.flatMap(([a, v]) => {
+        const sz = a >>> 28, ad = a & 0x0FFFFFFF;
+        if (sz === 3) return [[ad, v]];
+        if (sz === 1) return [[(0x10000000 | ad) >>> 0, v & 0xFFFF]];
+        if (sz === 0) return [[(0x20000000 | ad) >>> 0, v & 0xFF]];
+        return [[(0x10000000 | ad) >>> 0, v & 0xFFFF], [(0x20000000 | (ad + 2)) >>> 0, (v >>> 16) & 0xFF]];
+      });
+    }
+    list.push(mkCheat((r[4] || '').trim() || 'Cheat', pairs));
+  }
+  return list;
+}
+function importMCH(text) {
+  const list = []; let cat = '', cur = null;
+  const flush = () => { if (cur) { const p = parseCode(cur.lines.join(' ')); if (p) list.push(mkCheat(cur.name, p)); } cur = null; };
+  for (const line of text.split(/\r?\n/)) {
+    let r;
+    if ((r = /^\s*CAT\s+(.*)$/.exec(line))) { flush(); cat = r[1].trim(); }
+    else if ((r = /^\s*CODE\s+[01]\s+(.*)$/.exec(line))) { flush(); cur = {name: (cat ? cat + ': ' : '') + r[1].trim(), lines: []}; }
+    else if (cur && /[0-9a-fA-F]{8}/.test(line)) cur.lines.push(line);
+  }
+  flush();
+  return list;
+}
+function importText(text) {
+  const list = []; let cur = null;
+  const flush = () => { if (cur && cur.lines.length) { const p = parseCode(cur.lines.join(' ')); if (p) list.push(mkCheat(cur.name || 'Cheat ' + (list.length + 1), p)); } cur = null; };
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) { if (cur && cur.lines.length) flush(); continue; }
+    const hex = line.match(/[0-9a-fA-F]{8}/g) || [];
+    const rest = line.replace(/[0-9a-fA-F]{8}/g, '').replace(/[\s:+,;-]/g, '');
+    if (hex.length >= 2 && hex.length % 2 === 0 && rest.length === 0) { if (!cur) cur = {name: '', lines: []}; cur.lines.push(line); continue; }
+    if (cur && cur.lines.length) flush();
+    const nm = line.replace(/^\[(.*)\]$/, '$1').replace(/^(#|;|\/\/)\s*/, '');
+    cur = {name: cur && cur.name ? cur.name + ' – ' + nm : nm, lines: []};
+  }
+  flush();
+  return list;
+}
+function importCheats(u8, code4, crc) {
+  if (isR4(u8)) return importR4(u8, code4, crc);
+  const text = new TextDecoder('utf-8').decode(u8);
+  if (/<codelist|<cheat[\s>]/i.test(text)) return importXML(text, code4, crc);
+  if (/^\s*cheat\d+_code\s*=/im.test(text)) return {list: importRetroArch(text)};
+  if (/^\s*(AR|DS)\s+[01]\s+[0-9A-F]/im.test(text)) return {list: importDCT(text)};
+  if (/^\s*CODE\s+[01]\s/m.test(text)) return {list: importMCH(text)};
+  return {list: importText(text)};
+}
+
+$('#chtImp').addEventListener('click', () => $('#chtIn').click());
+$('#chtIn').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f || !loaded) return;
+  try {
+    toast('Cheat-Liste wird gelesen …', 8000);
+    let u8 = new Uint8Array(await f.arrayBuffer());
+    if (u8[0] === 0x50 && u8[1] === 0x4b) {
+      const ff = await getFflate();
+      const files = ff.unzipSync(u8, {filter: (x) => /\.(dat|xml|dct|mch|cht|txt)$/i.test(x.name)});
+      const k = Object.keys(files).sort((a, b) => /\.dat$/i.test(b) - /\.dat$/i.test(a))[0];
+      if (!k) { toast('In der ZIP-Datei ist keine Cheat-Liste.', 4500); return; }
+      u8 = files[k];
+    }
+    const hdr = M.HEAPU8.slice(romPtr, romPtr + 512);
+    const code4 = String.fromCharCode.apply(null, Array.from(hdr.subarray(12, 16)));
+    const res = importCheats(u8, code4, (~crc32(hdr)) >>> 0);
+    if (!res.list.length) { toast(res.msg || 'In der Datei wurden keine passenden Cheats gefunden.', 5000); return; }
+    const have = new Set(cheats.map((c) => c.code)); let added = 0;
+    for (const c of res.list) { if (have.has(c.code)) continue; have.add(c.code); cheats.push(c); added++; }
+    compileCheats(); saveCheats(); renderCheats();
+    toast(added ? (added === 1 ? '1 Cheat importiert, ausgeschaltet.' : added + ' Cheats importiert, alle ausgeschaltet.') + (res.note ? ' ' + res.note : '') : 'Alle Cheats aus der Liste sind schon vorhanden.', 5000);
+  } catch (er) { toast('Import fehlgeschlagen: ' + (er.message || er), 5000); }
+});
+
+// ---------- updates ----------
+const APP_VER = 'ds-emulator-v7';
+let updWorker = null, updClicked = false;
+function showUpdate(w) {
+  updWorker = w;
+  $('#updMsg').textContent = loaded ? 'Neue Version verfügbar. Dein Spiel startet danach automatisch neu – speichere vorher im Spiel.' : 'Neue Version verfügbar.';
+  $('#upd').classList.remove('hid');
+}
+$('#updLater').addEventListener('click', () => $('#upd').classList.add('hid'));
+$('#updNow').addEventListener('click', async () => {
+  if (!updWorker) return;
+  updClicked = true; $('#upd').classList.add('hid');
+  if (loaded) { await persistSave(true); setBootFlag('Aktualisiert'); }
+  updWorker.postMessage('skipWaiting');
+  setTimeout(() => location.reload(), 4000);
+});
+{
+  const num = APP_VER.replace(/\D+/g, '');
+  let prev = null;
+  try { prev = localStorage.getItem('dsemu-ver'); localStorage.setItem('dsemu-ver', APP_VER); } catch (e) {}
+  if (num) $('#appVer').textContent = 'Version ' + num + '.';
+  if (num && prev && prev !== APP_VER) setTimeout(() => toast('Neue Version installiert (Version ' + num + ').', 3500), 1200);
+}
 
 // export / import saves
 function safeFile(n) { return n.replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim() || 'Spielstand'; }
@@ -1764,7 +2056,15 @@ updatePauseBtn();
 loadCore();
 ['touchend', 'click'].forEach((t) => document.addEventListener(t, () => unlockAudio(), {passive: true}));
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  navigator.serviceWorker.register('sw.js').catch((e) => console.warn('SW', e));
+  navigator.serviceWorker.register('sw.js').then((reg) => {
+    const ask = (w) => { if (w && navigator.serviceWorker.controller) showUpdate(w); };
+    if (reg.waiting) ask(reg.waiting);
+    reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed') ask(w); }); });
+    const check = () => { reg.update().catch(() => {}); };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+    setInterval(check, 30 * 60 * 1000);
+  }).catch((e) => console.warn('SW', e));
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (updClicked) location.reload(); });
 }
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 const standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
