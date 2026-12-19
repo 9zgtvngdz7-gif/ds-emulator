@@ -239,6 +239,8 @@ summary{cursor:pointer;font-size:14px;padding:6px 0}
     <p class="tip">Kein Ton? Den Stummschalter am iPhone ausschalten und einmal auf den Bildschirm tippen.</p>
     <button class="row" type="button" data-opt="turbo" aria-pressed="false">Turbo<span class="sw"></span></button>
     <div class="seg" role="group" aria-label="Turbo-Tempo"><button type="button" data-tspd="2">2×</button><button type="button" data-tspd="3">3×</button><button type="button" data-tspd="4">4×</button></div>
+    <button class="row" type="button" data-opt="eco" aria-pressed="false">Akku-Sparmodus<span class="sw"></span></button>
+    <p>Der Akku-Sparmodus berechnet und zeigt nur jedes zweite Bild, also 30 statt 60 pro Sekunde. Das Spiel läuft trotzdem im normalen Tempo, Turbo funktioniert weiter.</p>
     <button class="row" type="button" data-opt="swap" aria-pressed="false">Bildschirme tauschen<span class="sw"></span></button>
     <button class="row" type="button" data-opt="layout1" aria-pressed="true">Layout 1: schwarz, randlose Bildschirme<span class="sw"></span></button>
     <button class="row" type="button" data-opt="bigTop" aria-pressed="true">Oberer Bildschirm größer (Layout 2)<span class="sw"></span></button>
@@ -694,7 +696,7 @@ const COOKIE = '|-DESMUME SAVE-|';
 const SAVE_TYPES = {512: [1, 1], 8192: [2, 2], 32768: [4, 2], 65536: [3, 2], 262144: [5, 3], 524288: [6, 3], 1048576: [7, 3], 2097152: [8, 3], 4194304: [9, 3], 8388608: [10, 3], 16777216: [11, 3], 33554432: [12, 3], 67108864: [13, 3]};
 
 // ---------- settings ----------
-const cfg = {sound: true, turbo: false, swap: false, sharp: false, pad: true, bigTop: true, layout1: true};
+const cfg = {sound: true, turbo: false, swap: false, sharp: false, pad: true, bigTop: true, layout1: true, eco: false};
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('dsemu-cfg') || '{}')); } catch (e) {}
 if (!['sharp', 'smooth', 'xbr', 'retro'].includes(cfg.render)) cfg.render = cfg.smooth ? 'smooth' : 'sharp';
 if (![2, 3, 4].includes(cfg.turboSpeed)) cfg.turboSpeed = 3;
@@ -1228,7 +1230,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // ---------- main loop ----------
-let last = performance.now(), acc = 0;
+let last = performance.now(), acc = 0, lastShow = 0;
 function loop(t) {
   requestAnimationFrame(loop);
   if (!loaded || paused || menuOpen) { last = t; return; }
@@ -1243,16 +1245,18 @@ function loop(t) {
   if (n > cap) { n = cap; acc = 0; } else acc -= n * FT;
   pollGamepad();
   const keys = padMask | keyMask | gpMask;
+  // Akku-Sparmodus: nur etwa jedes zweite Bild berechnen (der Kern überspringt dann die Grafik) und anzeigen
+  const show = !cfg.eco || t - lastShow >= 30;
   for (let i = 0; i < n; i++) {
-    M._runFrame(i === n - 1 ? 1 : 0, keys, touched, tx, ty);
+    M._runFrame(show && i === n - 1 ? 1 : 0, keys, touched, tx, ty);
     applyCheats(keys);
     const got = M._fillAudioBuffer(4096);
     if (got > 0 && (audioNode || sp) && !turbo && cfg.sound) audioPush(audioView.slice(0, got * 2));
   }
   frames += n;
   if (touched) { stylusFrames += n; if (!stylusDown && stylusFrames >= 2) touched = 0; }
-  drawScreens();
-  if (t - fpsT > 1000) { setStat(Math.round(frames * 1000 / (t - fpsT)) + ' fps' + (turbo ? ' · Turbo ' + cfg.turboSpeed + '×' : '')); frames = 0; fpsT = t; }
+  if (show) { drawScreens(); lastShow = t; }
+  if (t - fpsT > 1000) { setStat(Math.round(frames * 1000 / (t - fpsT)) + ' fps' + (turbo ? ' · Turbo ' + cfg.turboSpeed + '×' : '') + (cfg.eco ? ' · Akku-Sparen' : '')); frames = 0; fpsT = t; }
 }
 requestAnimationFrame(loop);
 
@@ -1944,7 +1948,7 @@ $('#chtIn').addEventListener('change', async (e) => {
 });
 
 // ---------- updates ----------
-const APP_VER = 'ds-emulator-v7';
+const APP_VER = 'ds-emulator-v8';
 let updWorker = null, updClicked = false;
 function showUpdate(w) {
   updWorker = w;
