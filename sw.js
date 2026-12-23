@@ -1,8 +1,15 @@
 // Service Worker: hält die App offline verfügbar (Cache zuerst, dann Netz).
-const CACHE = 'ds-emulator-v13';
+const CACHE = 'ds-emulator-v14';
 const FILES = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
+  // Immer frisch vom Server laden und nur installieren, wenn die Seite wirklich zu dieser Version gehört
+  e.waitUntil((async () => {
+    const res = await Promise.all(FILES.map((f) => fetch(new Request(f, {cache: 'reload'}))));
+    if (res.some((r) => !r.ok)) throw new Error('Datei fehlt');
+    for (const r of res.slice(0, 2)) if (!(await r.clone().text()).includes("'" + CACHE + "'")) throw new Error('Server liefert noch die alte Version');
+    const c = await caches.open(CACHE);
+    await Promise.all(FILES.map((f, i) => c.put(f, res[i])));
+  })());
 });
 self.addEventListener('message', (e) => { if (e.data === 'skipWaiting') self.skipWaiting(); });
 self.addEventListener('activate', (e) => {

@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="DS-Emulator">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#2b4ee6">
+<meta name="theme-color" content="#0b0b10">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -53,35 +53,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .scr{position:relative;aspect-ratio:4/3;background:#000;border-radius:3px;box-shadow:0 0 0 6px var(--bez),0 0 0 7px var(--line)}
 .scr canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .scr canvas.gl{display:none;pointer-events:none}.xbr .scr canvas.gl{display:block}.xbr .scr canvas.c2{visibility:hidden}
-.idle{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;padding:10px;text-align:center;background:#0d1030;color:#eef0ff}
-.idle h1{margin:0;font-size:clamp(22px,7vw,34px);line-height:1.05;font-weight:700;letter-spacing:-.01em}
-.idle h1 span{color:var(--acc)}
-.idle p{margin:0;font-size:13px;opacity:.82;max-width:30ch}
-.bar2{width:min(70%,220px);height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}
-.bar2 i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
-.cta{border:0;border-radius:999px;background:var(--acc);color:#fff;font-weight:700;font-size:16px;padding:11px 22px;min-height:44px}
-.ghost{border:1.5px solid rgba(255,255,255,.5);background:transparent;border-radius:999px;font-size:14px;padding:8px 16px;min-height:40px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cta:disabled{opacity:.45;cursor:default}
 #drop{position:fixed;inset:0;z-index:30;background:rgba(10,12,40,.82);display:grid;place-items:center;font-size:22px;font-weight:700;pointer-events:none}
 </style>
   <section id="screens">
     <div class="scr" id="s0">
       <canvas id="cv0" class="c2" width="256" height="192"></canvas><canvas id="gv0" class="gl" width="256" height="192"></canvas>
-      <div class="idle" id="idleTop">
-        <h1>DS<span>-</span>Emulator</h1>
-        <p id="loadTxt">Emulator lädt …</p>
-        <div class="bar2"><i id="loadBar"></i></div>
-      </div>
     </div>
     <div class="scr" id="s1">
       <canvas id="cv1" class="c2" width="256" height="192"></canvas><canvas id="gv1" class="gl" width="256" height="192"></canvas>
-      <div class="idle" id="idleBot">
-        <button class="cta" id="openBtn" type="button" disabled>Spiel öffnen</button>
-        <button class="ghost hid" id="lastBtn" type="button"></button>
-        <button class="ghost hid" id="libBtn" type="button">Bibliothek</button>
-        <p>.nds oder .zip – dein Spiel bleibt auf deinem Gerät.</p>
-        <p class="hid" id="a2hs">Tipp: In Safari auf Teilen und dann „Zum Home-Bildschirm“ tippen – dann läuft der Emulator als App, auch offline.</p>
-      </div>
       <div class="k ovl" data-k="l">L</div><div class="k ovr" data-k="r">R</div>
     </div>
     <div id="hud"></div>
@@ -126,7 +105,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .L1 body,.L1 #dev{background:#000}
 .L1 .scr{box-shadow:none;border-radius:0}
 .L1 #screens{gap:0;padding:0}
-.L1 .idle{background:#0b0b10}
 .L1 .k{background:transparent;color:#fff;box-shadow:none;border:2px solid rgba(255,255,255,.9);font-family:system-ui,-apple-system,sans-serif;font-weight:300;line-height:1}
 .L1 .k.on{background:rgba(255,255,255,.3)!important;color:#fff!important;transform:none;box-shadow:none!important}
 .L1 .ab .k{font-size:clamp(26px,8vmin,36px)}
@@ -179,98 +157,194 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 </main>
 
 <style>
-.dlg{position:fixed;inset:0;z-index:20;background:rgba(6,8,30,.6);display:grid;place-items:center;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));touch-action:auto}
-.tip{font-size:13px;opacity:.82;margin:-2px 0 4px 12px}
-.pnl{width:min(440px,100%);max-height:100%;overflow:auto;background:var(--shell2);border-radius:18px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
-.pnl h2{margin:0 0 10px;font-size:20px;display:flex;justify-content:space-between;align-items:center}
-.pnl h3{margin:16px 0 6px;font-size:13px;font-weight:500;opacity:.75}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:8px 12px;border:0;border-radius:12px;background:rgba(255,255,255,.08);margin-top:6px;text-align:left;font-size:16px}
+#home{position:absolute;top:0;left:0;right:0;height:100vh;height:100dvh;z-index:15;overflow-y:auto;overscroll-behavior:none;background:#0b0b10;color:#f4f4f8;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+.hero{position:relative;flex:none;display:flex;flex-direction:column;min-height:max(390px,57.7%);padding:max(14px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 24px max(20px,env(safe-area-inset-left));background:var(--hc,#2b2f8f);transition:background .25s}
+.htop{display:flex;justify-content:flex-end;height:44px}
+.rnd{flex:none;width:44px;height:44px;border:0;border-radius:50%;padding:0;background:rgba(0,0,0,.28);color:#fff;display:grid;place-items:center}
+.rnd svg{width:22px;height:22px}
+#hPic{align-self:center;width:224px;height:224px;margin:-20px 0 14px;display:grid}
+#hPic img,#hPic svg{width:100%;height:100%;grid-area:1/1}
+#hPic img{image-rendering:pixelated}
+.hinf{margin-top:auto;display:flex;align-items:flex-end;gap:8px}
+.hinf>div{flex:1}
+.hinf h1{margin:0;font-size:40px;line-height:1.05;font-weight:700;letter-spacing:-.01em;overflow-wrap:break-word}
+.hinf h1.long{font-size:30px}
+.hinf p{margin:6px 0 0;font-size:15px;line-height:1.4;color:rgba(255,255,255,.88)}
+.hinf .rnd{background:transparent;margin:0 -12px -8px 0}
+.hcta{flex:none;margin-top:16px;height:56px;border:0;border-radius:16px;background:var(--acc);color:#1d0603;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}
+.hcta svg{width:18px;height:18px}
+.hcta:disabled{opacity:.6;cursor:default}
+.hbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.3);opacity:0;transition:opacity .2s}
+.hbar i{display:block;height:100%;width:0;background:#fff;transition:width .2s}
+.busy .hbar{opacity:1}
+.busy #hSub,.empty #hSub,#home:not(.busy):not(.empty) #loadTxt{display:none}
+.empty .hero{min-height:max(420px,76%)}.empty #hPic{margin:auto}.empty .hinf{margin-top:0}
+.empty #hMore,.empty #lastBtn,.empty .hhd,.empty #libInfo,#home:not(.empty) #openBtn{display:none}
+.hls{flex:1;padding:12px max(20px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.hhd{display:flex;align-items:center;justify-content:space-between;height:44px}
+.hhd h2{margin:0;font-size:18px;font-weight:700}
+#libAdd{height:44px;border:0;padding:0;background:none;color:#ff8a7c;font-size:16px;display:flex;align-items:center;gap:6px}
+#libAdd svg{width:18px;height:18px}
+.gm{display:flex;align-items:center;min-height:65px}
+.gmo{flex:1;display:flex;align-items:center;gap:14px;min-height:60px;border:0;padding:0;background:none;text-align:left}
+.tile{flex:none;width:52px;height:52px;border-radius:12px;display:grid;place-items:center;background:var(--hc,#33364a);font-weight:700;font-size:22px}
+.tile img{width:40px;height:40px;image-rendering:pixelated}
+.gmo b{display:block;font-size:17px;line-height:1.25;font-weight:500}
+.gmo small{display:block;margin-top:2px;font-size:14px;color:#a9abbd}
+.gmm{flex:none;width:44px;height:44px;margin-right:-12px;border:0;background:none;color:#a9abbd;display:grid;place-items:center}
+.gmm svg,#hMore svg{width:20px;height:20px}
+.gact{display:block;width:100%;min-height:48px;margin:2px 0 8px;border:0;border-radius:14px;background:#272935;font-size:16px;padding:8px 14px}
+.hero .gact{background:rgba(0,0,0,.32);margin:12px 0 0}
+.hls p{margin:10px 0 0;font-size:14px;line-height:1.45;color:#a9abbd}
+@media(max-height:790px){#hPic{width:192px;height:192px}}
+@media(max-height:700px){#hPic{width:128px;height:128px;margin-top:-8px}}
+.wide #home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden}
+.wide .hero{min-height:100%;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.wide .hls{overflow-y:auto;padding-top:max(14px,env(safe-area-inset-top))}
+#home.empty #openBtn{max-width:480px}
+.wide #home.empty{display:block;overflow-y:auto}
+.wide #home.empty .hero{min-height:calc(100% - 56px)}
+.wide #home.empty .hls{overflow:visible}
+@media(max-height:520px){.wide .hero{padding-right:20px}.wide .hinf h1{font-size:30px}.wide #hPic{margin-top:-30px}}
+</style>
+<section id="home" class="busy empty" aria-label="Startseite">
+  <div class="hero" id="hero">
+    <div class="htop"><button class="rnd" id="hSet" type="button" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
+    <div id="hPic"><svg id="hLogo" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 2h18v1h1v26h-1v1H7v-1H6V3h1z" fill="#0f1018"/><path d="M7 3h18v26H7z" fill="#f4f4f8"/><path d="M9 5h14v9H9zM9 17h14v9H9z" fill="#1b2360"/><path d="M14 6h1v7h-1zM15 7h1v5h-1zM16 8h1v3h-1zM17 9h1v1h-1z" fill="#ff5a48"/><path d="M11 21h2v2h-2zM19 21h2v2h-2z" fill="#7fdcf5"/><path d="M15 21h2v2h-2z" fill="#f4f4f8"/></svg><img id="hIcon" class="hid" alt=""></div>
+    <div class="hinf"><div><h1 id="hTtl">DS-Emulator</h1><p id="hSub"></p><p id="loadTxt">Emulator lädt …</p></div><button class="rnd" id="hMore" type="button" aria-expanded="false" aria-label="Mehr zu diesem Spiel"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
+    <button class="gact hid" id="hDel" type="button">Aus der Bibliothek entfernen</button>
+    <button class="hcta" id="lastBtn" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>Weiterspielen</button>
+    <button class="hcta" id="openBtn" type="button" disabled>Spiel öffnen</button>
+    <div class="hbar"><i id="loadBar"></i></div>
+  </div>
+  <div class="hls">
+    <div class="hhd"><h2>Deine Spiele</h2><button id="libAdd" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Hinzufügen</button></div>
+    <div id="libList"></div>
+        <p>.nds oder .zip – dein Spiel bleibt auf deinem Gerät.</p>
+        <p class="hid" id="a2hs">Tipp: In Safari auf Teilen und dann „Zum Home-Bildschirm“ tippen – dann läuft der Emulator als App, auch offline.</p>
+    <p id="libInfo"></p>
+  </div>
+</section>
+
+<style>
+.dlg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:grid;place-items:end center;touch-action:auto}
+#sheet{background:transparent}
+.sht{width:100%;max-width:560px;height:min(calc(100% - var(--st,0px)),560px);min-height:min(430px,100%);border-radius:24px 24px 0 0;background:#1a1b24;color:#f4f4f8;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 40px rgba(0,0,0,.35);animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(100%)}}
+.shd{flex:none;height:72px;padding:14px 16px 6px;display:flex;align-items:center;gap:12px;touch-action:none}
+.shd h2{flex:1;margin:0;font-size:19px;line-height:1.2;font-weight:700;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.shd .tile{width:44px;height:44px;border-radius:11px}.shd .tile img{width:34px;height:34px}
+.go{flex:none;height:44px;border:0;border-radius:22px;padding:0 18px 0 14px;background:var(--acc);color:#1d0603;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.go svg{width:15px;height:15px}
+.pane{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 16px 10px;display:flex;flex-direction:column;gap:8px}
+.pane>*{flex:none}
+.pane p,.pnl p{margin:2px 2px 0;font-size:14px;line-height:1.45;color:#b9bbcc}
+.pane a,.pnl a{color:#ff8a7c}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:6px 14px;border:0;border-radius:14px;background:#272935;text-align:left;font-size:16px;line-height:1.25}
+.row small{display:block;margin-top:2px;font-size:13px;color:#b9bbcc}
 .row:disabled{opacity:.4;cursor:default}
-.row.pri{background:var(--acc);font-weight:700}
-.sw{flex:none;width:44px;height:26px;border-radius:13px;background:rgba(255,255,255,.25);position:relative;transition:background .15s}
-.sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.row.pri{background:var(--acc);color:#1d0603;font-weight:700;justify-content:center}
+.rv{display:flex;align-items:center;gap:8px;color:#b9bbcc;font-size:15px}
+#mChtN::after{content:"";width:9px;height:9px;border:solid #b9bbcc;border-width:2.4px 2.4px 0 0;transform:rotate(45deg);margin-right:3px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.two .row{justify-content:center}
+.sr{height:52px;border-radius:14px;background:#272935;padding:0 4px 0 14px;display:flex;align-items:center;justify-content:space-between;font-size:16px}
+.sg{display:flex;gap:2px}
+.sg button{height:44px;min-width:46px;border:0;border-radius:11px;padding:0 12px;background:none;font-size:15px}
+.sg button[aria-pressed=true]{background:var(--acc);color:#1d0603}
+.ths{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding-top:3px}
+.ths button{border:0;padding:0;background:none;color:#b9bbcc;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ths canvas{display:block;width:100%;border-radius:12px;background:#272935}
+.ths button[aria-pressed=true]{color:#fff}.ths button[aria-pressed=true] canvas{box-shadow:0 0 0 3px var(--acc)}
+.box{border-radius:14px;background:#272935;padding:14px}
+.box h3{margin:0 0 10px;font-size:16px;font-weight:500}
+.kys{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px;font-size:15px}
+.kys div{display:flex;justify-content:space-between;gap:8px}.kys dt{color:#b9bbcc}.kys dd{margin:0}
+.sav{display:flex;gap:12px}
+.sav svg{flex:none;width:24px;height:24px;color:#7fe0a2}.sav.no svg{color:#8a8da3}
+.sav b{display:block;font-size:16px;font-weight:500}.sav small{display:block;margin-top:4px;font-size:14px;line-height:1.45;color:#b9bbcc}
+summary.row{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
+#about p{margin:10px 2px}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-top:1px solid #343645}
+.tabs button{height:54px;border:0;padding:0;background:none;color:#b9bbcc;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.tabs svg{width:26px;height:26px}
+.tabs button[aria-pressed=true]{color:#ff8a7c}
+html:not(.L1) .l1,.L1 .l2{display:none}
+.sht.pnl{display:block;height:calc(100% - max(20px,env(safe-area-inset-top)));overflow-y:auto;overscroll-behavior:contain;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
+.pnl .shd{height:auto;padding:0 0 10px;touch-action:auto}
+.pnl h3{margin:18px 2px 6px;font-size:16px;font-weight:500}
+.pnl>.row{margin-top:8px}
+.pnl>p{margin:10px 2px 4px}
+.wide #sheet{place-items:stretch end}
+.wide .sht:not(.pnl){width:min(400px,100%);height:100%;min-height:0;border-radius:24px 0 0 24px;padding-right:env(safe-area-inset-right);animation-name:side}
+@keyframes side{from{transform:translateX(100%)}}
+.sw{flex:none;width:46px;height:28px;border-radius:14px;background:#575a6e;position:relative;transition:background .15s}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
 [aria-pressed=true] .sw{background:var(--acc)}[aria-pressed=true] .sw::after{transform:translateX(18px)}
-.x{width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.12);font-size:20px;line-height:1}
-.pnl p,.pnl li{font-size:14px;opacity:.88;margin:6px 0}
-.pnl ul{margin:6px 0;padding-left:18px}
-.pnl a{color:#fff}
-.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:4px;background:rgba(255,255,255,.08);border-radius:12px;padding:4px;margin-top:6px}
-.seg button{border:0;background:none;border-radius:9px;min-height:42px;font-size:14px;line-height:1.2;padding:4px}
-.seg button[aria-pressed=true]{background:var(--acc);font-weight:700}
-.lib{display:grid;gap:6px;margin:6px 0}
-.gm{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-radius:12px;background:rgba(255,255,255,.08)}
-.gmo{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;border:0;background:none;text-align:left;padding:10px 12px;min-height:64px}
-.gmo img{width:48px;height:48px;image-rendering:pixelated;border-radius:6px;background:rgba(255,255,255,.08)}
-.gmo b{display:block;font-size:16px;line-height:1.25}
-.gmo small,.chn small{display:block;font-size:13px;opacity:.75;font-weight:400}
 .gdel{border:0;background:none;min-width:44px;min-height:44px;font-size:20px;padding:0 12px;white-space:nowrap}
-.gdel.arm{font-size:14px;color:#fff;background:var(--acc);border-radius:10px;margin-right:6px}
-.chi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:4px 4px 4px 10px;border-radius:12px;background:rgba(255,255,255,.08);margin-top:6px}
+.gdel.arm{font-size:14px;color:#1d0603;background:var(--acc);border-radius:10px;margin-right:6px}
+.chi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:4px 4px 4px 12px;border-radius:14px;background:#272935;margin-top:8px}
 .chs{border:0;background:none;padding:8px 0;min-height:44px;display:grid;place-items:center}
 .chn{font-size:16px;overflow-wrap:anywhere}
-.pnl input[type=text],.pnl textarea{display:block;width:100%;margin-top:8px;border:0;border-radius:10px;padding:10px 12px;font:16px/1.4 Rubik,system-ui,sans-serif;background:rgba(255,255,255,.12);color:#fff}
+.chn small{display:block;font-size:13px;color:#b9bbcc;font-weight:400}
+.pnl input[type=text],.pnl input[type=search],.pnl textarea{display:block;width:100%;margin-top:8px;border:0;border-radius:14px;padding:13px 14px;font:16px/1.4 Rubik,system-ui,sans-serif;background:#272935;color:#fff}
 .pnl textarea{font-family:ui-monospace,Menlo,Consolas,monospace;resize:vertical}
-.pnl input::placeholder,.pnl textarea::placeholder{color:rgba(255,255,255,.55)}
+.pnl input::placeholder,.pnl textarea::placeholder{color:#a3a6ba}
 #screens{position:relative}
-html.fullh,.fullh body,.fullh #dev{height:var(--apph)!important}
-.pnl input[type=search]{display:block;width:100%;margin-top:8px;border:0;border-radius:10px;padding:10px 12px;font:16px/1.4 Rubik,system-ui,sans-serif;background:rgba(255,255,255,.12);color:#fff}
-.cbar{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+html.fullh,.fullh body,.fullh #dev,.fullh #home{height:var(--apph)!important}
+body:has(#sheet:not(.hid)) #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+.fullh .dlg{position:absolute;bottom:auto;height:var(--apph)}
+.cbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.cbar.hid{display:none}
 .cbar .row{justify-content:center;font-size:15px}
-#chtClr.arm{background:var(--acc);font-weight:700}
+#chtClr.arm{background:var(--acc);color:#1d0603;font-weight:700}
 #upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translateX(-50%);z-index:45;width:min(420px,calc(100% - 24px));background:#0b0e2a;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
 #upd p{margin:0 0 10px;font-size:15px;line-height:1.4}
 #upd div{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #upd button{border:0;border-radius:999px;min-height:44px;padding:0 16px;font-size:15px;background:rgba(255,255,255,.14)}
 #upd #updNow{background:var(--acc);font-weight:700}
-.L1 .pnl{background:#17181f}.L1 .dlg{background:rgba(0,0,0,.6)}
 .hid0 #s0,.hid1 #s1{display:none}
 .p1.foc .shl,.p1.foc .shr{display:grid}
 .p1.foc #pad{grid-template-areas:"l . r" "dp ce ab"}
 .p1.foc .ovl,.p1.foc .ovr{display:none}
 #pFocus .ft,#pFocus .fb{fill:none}
 .fo-top #pFocus .ft,.fo-bottom #pFocus .fb{fill:currentColor}
-kbd{font:inherit;font-weight:700;background:rgba(255,255,255,.14);border-radius:5px;padding:0 5px}
 #toast{position:fixed;left:50%;bottom:22px;z-index:40;transform:translate(-50%,20px);opacity:0;background:#0b0e2a;color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;max-width:calc(100% - 32px);text-align:center;transition:opacity .2s,transform .2s;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .lic{white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;max-height:320px;overflow:auto;background:rgba(0,0,0,.25);border-radius:10px;padding:10px}
 summary{cursor:pointer;font-size:14px;padding:6px 0}
 </style>
 <div id="sheet" class="dlg hid" role="dialog" aria-modal="true" aria-labelledby="mTtl">
-  <div class="pnl">
-    <h2><span id="mTtl">Menü</span><button class="x" id="mClose" type="button" aria-label="Menü schließen">×</button></h2>
-    <button class="row pri" id="mPause" type="button">Weiterspielen</button>
-    <button class="row" id="mLib" type="button">Spielebibliothek</button>
-    <button class="row" id="mOpen" type="button">Anderes Spiel öffnen</button>
-    <button class="row" id="mCht" type="button">Cheats</button>
-    <button class="row" id="mReset" type="button">Spiel neu starten</button>
-    <h3>Einstellungen</h3>
+  <div class="sht">
+    <header class="shd"><span class="tile" id="mIcon"></span><h2 id="mTtl">Menü</h2><button class="go" id="mPause" type="button" data-first><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg><span id="mGo">Weiter</span></button></header>
+    <div class="pane" data-pane="spiel">
+    <div class="sr"><span>Tempo</span><div class="sg" role="group" aria-label="Tempo"><button type="button" data-tempo="0">Normal</button><button type="button" data-tempo="2">2×</button><button type="button" data-tempo="3">3×</button><button type="button" data-tempo="4">4×</button></div></div>
     <button class="row" type="button" data-opt="sound" aria-pressed="true">Ton<span class="sw"></span></button>
-    <p class="tip">Kein Ton? Den Stummschalter am iPhone ausschalten und einmal auf den Bildschirm tippen.</p>
-    <button class="row" type="button" data-opt="turbo" aria-pressed="false">Turbo<span class="sw"></span></button>
-    <div class="seg" role="group" aria-label="Turbo-Tempo"><button type="button" data-tspd="2">2×</button><button type="button" data-tspd="3">3×</button><button type="button" data-tspd="4">4×</button></div>
-    <button class="row" type="button" data-opt="eco" aria-pressed="false">Akku-Sparmodus<span class="sw"></span></button>
-    <p>Der Akku-Sparmodus berechnet und zeigt nur jedes zweite Bild, also 30 statt 60 pro Sekunde. Das Spiel läuft trotzdem im normalen Tempo, Turbo funktioniert weiter.</p>
+    <button class="row" type="button" data-opt="eco" aria-pressed="false"><span>Akku sparen<small>30 statt 60 Bilder pro Sekunde</small></span><span class="sw"></span></button>
+    <button class="row" id="mCht" type="button">Cheats<span class="rv" id="mChtN"></span></button>
+    <div class="two"><button class="row" id="mReset" type="button">Neu starten</button><button class="row" id="mLib" type="button">Zur Bibliothek</button></div>
+    <p>Kein Ton? Den Stummschalter am iPhone ausschalten und einmal auf den Bildschirm tippen.</p>
+    </div>
+    <div class="pane hid" data-pane="bild">
+    <div class="ths" role="group" aria-label="Bilddarstellung"><button type="button" data-render="sharp"><canvas width="224" height="152"></canvas>Scharf</button><button type="button" data-render="smooth"><canvas width="224" height="152"></canvas>Weich</button><button type="button" data-render="xbr" aria-label="Upscaling mit xBR"><canvas width="224" height="152"></canvas>xBR</button><button type="button" data-render="retro" aria-label="Retro-LCD"><canvas width="224" height="152"></canvas>LCD</button></div>
+    <div class="sr"><span>Zeigen</span><div class="sg" role="group" aria-label="Bildschirme zeigen"><button type="button" data-focus="both">Beide</button><button type="button" data-focus="top">Oben</button><button type="button" data-focus="bottom">Unten</button></div></div>
+    <div class="sr"><span>Layout</span><div class="sg" role="group" aria-label="Layout"><button type="button" data-lay="1">Schwarz</button><button type="button" data-lay="0">Blau</button></div></div>
     <button class="row" type="button" data-opt="swap" aria-pressed="false">Bildschirme tauschen<span class="sw"></span></button>
-    <button class="row" type="button" data-opt="layout1" aria-pressed="true">Layout 1: schwarz, randlose Bildschirme<span class="sw"></span></button>
-    <button class="row" type="button" data-opt="bigTop" aria-pressed="true">Oberer Bildschirm größer (Layout 2)<span class="sw"></span></button>
+    <button class="row l1" type="button" data-opt="hud" aria-pressed="true">fps-Anzeige<span class="sw"></span></button>
+    <button class="row l2" type="button" data-opt="bigTop" aria-pressed="true">Oberer Bildschirm größer<span class="sw"></span></button>
+    <button class="row hid" id="fullRow" type="button" data-opt="fullH" aria-pressed="true"><span>Ganze Bildschirmhöhe<small>Aus, falls unten etwas abgeschnitten ist</small></span><span class="sw"></span></button>
+    </div>
+    <div class="pane hid" data-pane="steuerung">
     <button class="row" type="button" data-opt="pad" aria-pressed="true">Bildschirmtasten<span class="sw"></span></button>
-    <button class="row" type="button" data-opt="hud" aria-pressed="true">fps-Anzeige (Layout 1)<span class="sw"></span></button>
-    <button class="row hid" id="fullRow" type="button" data-opt="fullH" aria-pressed="true">Ganze Bildschirmhöhe nutzen<span class="sw"></span></button>
-    <p class="hid" id="fullTip">Nutzt auch den Streifen ganz unten, den iOS bei Apps auf dem Home-Bildschirm frei lässt. Falls dadurch unten etwas abgeschnitten wird, schalte es hier aus.</p>
-    <h3>Fokus-Modus</h3>
-    <div class="seg" role="group" aria-label="Fokus-Modus"><button type="button" data-focus="both">Beide</button><button type="button" data-focus="top">Nur oben</button><button type="button" data-focus="bottom">Nur unten</button></div>
-    <p>Zeigt nur einen Bildschirm, dafür so groß wie möglich. Umschalten auch über das Bildschirm-Symbol oben rechts oder die Taste <kbd>F</kbd>.</p>
-    <h3>Bilddarstellung</h3>
-    <div class="seg" role="group" aria-label="Bilddarstellung"><button type="button" data-render="sharp" aria-pressed="true">Scharfe Pixel</button><button type="button" data-render="smooth" aria-pressed="false">Weich</button><button type="button" data-render="xbr" aria-pressed="false">Upscaling (xBR)</button><button type="button" data-render="retro" aria-pressed="false">Retro-LCD</button></div>
-    <p>Upscaling glättet Treppenkanten mit dem xBR-Filter von Hyllian. Retro-LCD zeigt ein Pixelraster und blassere Farben wie das echte DS-Display. Beide brauchen etwas mehr Akku.</p>
-    <h3>Spielstand</h3>
-    <p>Speichere im Spiel wie gewohnt – der Spielstand wird danach automatisch in diesem Browser gesichert.</p>
-    <button class="row" id="mExp" type="button">Spielstand exportieren (.zip)</button>
-    <button class="row" id="mImp" type="button">Spielstand importieren (.dsv, .sav, .zip)</button>
-    <h3>Tastatur und Gamepad</h3>
-    <p><kbd>Pfeile</kbd> Steuerkreuz · <kbd>X</kbd> A · <kbd>Y</kbd>/<kbd>Z</kbd> B · <kbd>S</kbd> X · <kbd>A</kbd> Y · <kbd>Q</kbd> L · <kbd>W</kbd> R · <kbd>Enter</kbd> Start · <kbd>Shift</kbd> Select · <kbd>Leertaste</kbd> Turbo halten · <kbd>Esc</kbd> Menü. Der untere Bildschirm reagiert auf Maus und Finger. Gamepads werden automatisch erkannt.</p>
-    <h3>Über</h3>
-    <p>Die Emulation übernimmt <a href="https://github.com/TASEmulators/desmume">DeSmuME</a> (GPLv2) als WebAssembly-Port von <a href="https://github.com/44670/desmume-wasm">desmume-wasm</a>, eingebettet über <a href="https://github.com/js-emulators/desmond">Desmond</a>. Cheats: Action-Replay-Interpreter und usrcheat.dat-Leser nach dem Vorbild von DeSmuME. <span id="appVer"></span> Upscaling: <a href="https://github.com/libretro/glsl-shaders">xBR-lv2-Shader</a> von Hyllian (MIT-Lizenz). Den vollständigen Lizenztext findest du unten. Diese Offline-Version läuft komplett aus dieser einen Datei, ohne Internet. Spiele sind nicht enthalten – nutze nur Dateien, die du selbst besitzt.</p>
+    <div class="box"><h3>Tastatur</h3><dl class="kys"><div><dt>Kreuz</dt><dd>Pfeile</dd></div><div><dt>Start</dt><dd>Enter</dd></div><div><dt>A</dt><dd>X</dd></div><div><dt>Select</dt><dd>Shift</dd></div><div><dt>B</dt><dd>Y oder Z</dd></div><div><dt>L</dt><dd>Q</dd></div><div><dt>X</dt><dd>S</dd></div><div><dt>R</dt><dd>W</dd></div><div><dt>Y</dt><dd>A</dd></div><div><dt>Turbo</dt><dd>Leertaste</dd></div><div><dt>Pause</dt><dd>P</dd></div><div><dt>Menü</dt><dd>Esc</dd></div><div><dt>Zeigen</dt><dd>F</dd></div></dl></div>
+    <p>Der untere Bildschirm reagiert auf Finger und Maus. Gamepads werden automatisch erkannt.</p>
+    </div>
+    <div class="pane hid" data-pane="stand">
+    <div class="box sav" id="savBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.5l3 3 6-7"/></svg><div><b id="savInfo"></b><small>Speichere im Spiel wie gewohnt. Die App sichert den Spielstand danach von selbst.</small></div></div>
+    <button class="row" id="mExp" type="button">Spielstand exportieren</button>
+    <button class="row" id="mImp" type="button">Spielstand importieren</button>
+    <details id="about"><summary class="row">Über die App<span class="rv" id="appVer"></span></summary>
+    <p>Die Emulation übernimmt <a href="https://github.com/TASEmulators/desmume">DeSmuME</a> (GPLv2) als WebAssembly-Port von <a href="https://github.com/44670/desmume-wasm">desmume-wasm</a>, eingebettet über <a href="https://github.com/js-emulators/desmond">Desmond</a>. Cheats: Action-Replay-Interpreter und usrcheat.dat-Leser nach dem Vorbild von DeSmuME. Upscaling: <a href="https://github.com/libretro/glsl-shaders">xBR-lv2-Shader</a> von Hyllian (MIT-Lizenz). Den vollständigen Lizenztext findest du unten. Diese Offline-Version läuft komplett aus dieser einen Datei, ohne Internet. Spiele sind nicht enthalten – nutze nur Dateien, die du selbst besitzt.</p>
     <details><summary>Lizenztext (GNU GPL Version 2)</summary><pre class="lic">                    GNU GENERAL PUBLIC LICENSE
                        Version 2, June 1991
 
@@ -611,19 +685,14 @@ consider it more useful to permit linking proprietary applications with the
 library.  If this is what you want to do, use the GNU Lesser General
 Public License instead of this License.
 </pre></details>
-  </div>
-</div>
-<div id="lib" class="dlg hid" role="dialog" aria-modal="true" aria-labelledby="lTtl">
-  <div class="pnl">
-    <h2><span id="lTtl">Spielebibliothek</span><button class="x" data-close type="button" aria-label="Bibliothek schließen">×</button></h2>
-    <div id="libList" class="lib"></div>
-    <button class="row pri" id="libAdd" type="button">Spiel hinzufügen</button>
-    <p id="libInfo"></p>
+    </details>
+    </div>
+    <nav class="tabs" aria-label="Menübereiche"><button type="button" data-tab="spiel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="8.5" rx="1.5"/><rect x="5" y="13" width="14" height="8.5" rx="1.5"/></svg>Spiel</button><button type="button" data-tab="bild"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3.5 17l5-5.5 4 4 3-3 5 5"/><circle cx="15.5" cy="8.5" r="1.4"/></svg>Bild</button><button type="button" data-tab="steuerung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>Steuerung</button><button type="button" data-tab="stand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 3.5h13l3.5 3.5v13.5H4z"/><path d="M8 3.5v5h7v-5M7.5 20.5v-7h9v7"/></svg>Spielstand</button></nav>
   </div>
 </div>
 <div id="cht" class="dlg hid" role="dialog" aria-modal="true" aria-labelledby="cTtl">
-  <div class="pnl">
-    <h2><span id="cTtl">Cheats</span><button class="x" data-close type="button" aria-label="Cheats schließen">×</button></h2>
+  <div class="sht pnl">
+    <header class="shd"><button class="rnd" id="chtBack" type="button" data-first aria-label="Zurück zum Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="cTtl">Cheats</h2><button class="rnd" data-close type="button" aria-label="Cheats schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <p id="chtGame"></p>
     <button class="row" id="chtImp" type="button">Cheat-Liste importieren</button>
     <p>Unterstützt: usrcheat.dat (R4-Datenbank, auch verschlüsselt), cheats.xml, DeSmuME (.dct), melonDS (.mch), RetroArch (.cht) oder einfacher Text mit Name und Codezeilen, auch als ZIP. Aus großen Datenbanken werden nur die Cheats für dein Spiel übernommen, alle zunächst ausgeschaltet.</p>
@@ -716,7 +785,7 @@ if (!['both', 'top', 'bottom'].includes(cfg.focus)) cfg.focus = 'both';
 const saveCfg = () => { try { localStorage.setItem('dsemu-cfg', JSON.stringify(cfg)); } catch (e) {} };
 
 // ---------- state ----------
-let M = null, ready = false, loaded = false, paused = false, menuOpen = false;
+let M = null, ready = false, loaded = false, paused = false, menuOpen = false, homeOpen = true;
 let readyResolve; const readyP = new Promise((r) => (readyResolve = r));
 let romSize = 0, gameID = '', gameName = '';
 let FB = [null, null], FBu = [null, null], audioView = null;
@@ -943,9 +1012,9 @@ gv.forEach((c, i) => {
   c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); glS[i] = null; });
   c.addEventListener('webglcontextrestored', () => { scaleG[i] = 0; if (glMode()) { ensureGL(); fit(); } });
 });
-function drawGL(i, data) {
+function drawGL(i, data, mode = cfg.render) {
   const g = glS[i]; if (!g || !data) return;
-  const gl = g.gl, p = g.P[cfg.render] || g.P.xbr;
+  const gl = g.gl, p = g.P[mode] || g.P.xbr;
   gl.useProgram(p.pr);
   gl.viewport(0, 0, gv[i].width, gv[i].height);
   gl.uniform1f(p.uScale, scaleG[i] || 4);
@@ -964,7 +1033,7 @@ function setStat(s) { $('#stat').textContent = s; $('#hud').textContent = loaded
 let pillT = 0;
 const otherScreen = () => $(cfg.swap ? '#s1' : '#s0'); // der Bildschirm ohne Touch
 function hidePill() {
-  if (!loaded || paused || menuOpen || !cfg.layout1 || getComputedStyle(otherScreen()).display === 'none') return;
+  if (!loaded || paused || menuOpen || homeOpen || !cfg.layout1 || getComputedStyle(otherScreen()).display === 'none') return;
   root.classList.add('pho');
   try { if (!localStorage.getItem('dsemu-pillhint')) { localStorage.setItem('dsemu-pillhint', '1'); toast('Tippe auf den ' + (cfg.swap ? 'unteren' : 'oberen') + ' Bildschirm, um die Leiste wieder zu zeigen.', 4500); } } catch (e) {}
 }
@@ -975,7 +1044,8 @@ function applyCfg() {
   if (gainNode) gainNode.gain.value = cfg.sound ? 1 : 0;
   if (glMode() && !ensureGL()) { cfg.render = 'sharp'; saveCfg(); toast('Diese Darstellung wird auf diesem Gerät nicht unterstützt.', 3500); }
   document.querySelectorAll('[data-render]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.render === cfg.render)));
-  document.querySelectorAll('[data-tspd]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.tspd === cfg.turboSpeed)));
+  document.querySelectorAll('[data-tempo]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.tempo === (cfg.turbo ? cfg.turboSpeed : 0))));
+  document.querySelectorAll('[data-lay]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.lay === '1') === !!cfg.layout1)));
   document.querySelectorAll('[data-focus]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.focus === cfg.focus)));
   root.classList.toggle('xbr', glMode());
   root.classList.toggle('fo-top', cfg.focus === 'top'); root.classList.toggle('fo-bottom', cfg.focus === 'bottom');
@@ -1004,7 +1074,7 @@ function standaloneGap() {
     gapCache = {key, sh, gap: Math.max(0, Math.round(sh - innerHeight))};
   }
   const {sh, gap} = gapCache;
-  if (gap > 0) { $('#fullRow').classList.remove('hid'); $('#fullTip').classList.remove('hid'); }
+  if (gap > 0) $('#fullRow').classList.remove('hid');
   const full = gap > 0 && portrait && !!cfg.fullH;
   const sab = full || !gap ? 'env(safe-area-inset-bottom)' : 'max(0px, calc(env(safe-area-inset-bottom) - ' + gap + 'px))';
   if (root.classList.contains('fullh') !== full) root.classList.toggle('fullh', full);
@@ -1127,14 +1197,13 @@ async function loadCore() {
     compiled = await WebAssembly.compile(bin);
     await instantiate();
     $('#loadBar').style.width = '100%';
-    $('#loadTxt').textContent = 'Bereit. Öffne ein Spiel, das du besitzt.';
-    $('#openBtn').disabled = false;
     setStat('Bereit');
     readyResolve();
+    if (!starting && !loadingId) setBusy('');
     autostart();
   } catch (e) { fail('Emulator konnte nicht laden (' + (e.message || e) + ')'); }
 }
-function fail(msg) { $('#loadTxt').textContent = msg; setStat('Fehler'); toast(msg, 5000); }
+function fail(msg) { setBusy(msg); setStat('Fehler'); toast(msg, 5000); }
 
 // ---------- audio ----------
 let sp = null; const spq = {q: [], i: 0};
@@ -1179,11 +1248,12 @@ async function getFflate() { return window.fflate; }
 async function openFile(file) {
   if (!file) return;
   unlockAudio();
+  setBusy('Spiel wird geladen …');
   try {
     let name = file.name || 'Spiel.nds';
     let data = new Uint8Array(await file.arrayBuffer());
     if (/\.zip$/i.test(name) || (data[0] === 0x50 && data[1] === 0x4b)) {
-      setStat('Entpacke …');
+      setStat('Entpacke …'); setBusy('Spiel wird entpackt …');
       const ff = await getFflate();
       const files = ff.unzipSync(data, {filter: (f) => /\.(nds|srl)$/i.test(f.name)});
       const k = Object.keys(files)[0];
@@ -1193,6 +1263,7 @@ async function openFile(file) {
     if (data.length < 0x200) { toast('Das sieht nicht nach einem DS-Spiel aus.', 4000); return; }
     await startGame(data, name);
   } catch (e) { toast('Datei konnte nicht geöffnet werden: ' + (e.message || e), 5000); }
+  finally { if (!reloading) setBusy(''); }
 }
 function headerID(data, name) {
   let id = '';
@@ -1200,7 +1271,7 @@ function headerID(data, name) {
   if (id[12] === '#' || !id.trim()) id = 'hb:' + name;
   return id;
 }
-let romPtr = 0, romName = '', starting = false;
+let romPtr = 0, romName = '', starting = false, loadingId = '';
 function setBootFlag(msg) {
   try { sessionStorage.setItem('dsemu-boot', msg || '1'); return sessionStorage.getItem('dsemu-boot') !== null; } catch (e) { return false; }
 }
@@ -1220,7 +1291,7 @@ async function startGame(data, name, msg) {
     const meta = romMeta(data, name);
     romName = name;
     gameName = meta.title || cleanName(name);
-    gameID = meta.id;
+    gameID = meta.id; curMeta = meta;
     romSize = data.length;
     romPtr = M._prepareRomBuffer(romSize);
     M.HEAPU8.set(data, romPtr);
@@ -1242,12 +1313,13 @@ async function autostart() {
   let flag = null;
   try { flag = sessionStorage.getItem('dsemu-boot'); sessionStorage.removeItem('dsemu-boot'); } catch (e) {}
   if (!flag) return;
+  setBusy('Spiel wird geladen …');
   await migP;
   const id = await idbGet('roms', 'lastId');
   const blob = id && await idbGet('roms', 'rom:' + id), meta = id && await idbGet('roms', 'meta:' + id);
-  if (!blob) return;
-  $('#loadTxt').textContent = 'Spiel wird geladen …';
+  if (!blob) { setBusy(''); return; }
   await startGame(new Uint8Array(await blob.arrayBuffer()), meta ? meta.name : 'Spiel.nds', flag === '1' ? null : flag);
+  if (!reloading) setBusy('');
 }
 function boot(sav) {
   if (sav && sav.length) M.HEAPU8.set(sav, M._savGetPointer(sav.length));
@@ -1263,7 +1335,7 @@ function boot(sav) {
   audioFlush();
   loaded = true; paused = false;
   wakePill();
-  $('#idleTop').classList.add('hid'); $('#idleBot').classList.add('hid');
+  showHome(false);
   updatePauseBtn();
   return true;
 }
@@ -1272,27 +1344,28 @@ function currentSave() {
   const p = M._savGetPointer(0);
   return M.HEAPU8.slice(p, p + size);
 }
-async function persistSave(quiet) {
+async function persistSave(quiet, changed) {
   if (!loaded) return;
   const s = currentSave(); if (!s || s.length < 64) return;
   const ok = await idbPut('saves', 'sav:' + gameID, s);
+  if (ok && changed) idbPut('saves', 'savt:' + gameID, Date.now());
   if (!quiet) toast(ok ? 'Spielstand gesichert' : 'Spielstand konnte hier nicht gesichert werden – bitte exportieren.', ok ? 1600 : 4500);
 }
 setInterval(() => {
   if (!loaded) return;
   const f = M._savUpdateChangeFlag();
   if (f) saveDirty = true;
-  else if (saveDirty) { saveDirty = false; persistSave(false); }
+  else if (saveDirty) { saveDirty = false; persistSave(false, true); }
 }, 1000);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && loaded && (saveDirty || M._savUpdateChangeFlag())) { saveDirty = false; persistSave(true); }
+  if (document.hidden && loaded && (saveDirty || M._savUpdateChangeFlag())) { saveDirty = false; persistSave(true, true); }
 });
 
 // ---------- main loop ----------
 let last = performance.now(), acc = 0, lastShow = 0;
 function loop(t) {
   requestAnimationFrame(loop);
-  if (!loaded || paused || menuOpen) { last = t; return; }
+  if (!loaded || paused || menuOpen || homeOpen) { last = t; return; }
   let dt = t - last; last = t;
   if (dt > 250) dt = FT;
   const turbo = cfg.turbo || holdTurbo;
@@ -1361,7 +1434,7 @@ function paint() {
   for (const d of ['u', 'd', 'l', 'r']) $('#dpad .' + d).classList.toggle('on', !!(all & BIT[{u: 'up', d: 'down', l: 'left', r: 'right'}[d]]));
 }
 document.addEventListener('pointerdown', (e) => {
-  if (e.target.closest('.dlg, button, a, input, textarea, .idle:not(.hid)')) return;
+  if (e.target.closest('.dlg, #home, button, a, input, textarea')) return;
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   unlockAudio();
   let kind = null;
@@ -1382,7 +1455,7 @@ const endPtr = (e) => { if (ptrs.delete(e.pointerId)) updatePtrs(); };
 document.addEventListener('pointerup', endPtr);
 document.addEventListener('pointercancel', endPtr);
 document.addEventListener('contextmenu', (e) => { if (e.target.closest('#dev')) e.preventDefault(); });
-document.addEventListener('touchmove', (e) => { if (!e.target.closest('.dlg')) e.preventDefault(); }, {passive: false});
+document.addEventListener('touchmove', (e) => { if (!e.target.closest('.dlg, #home')) e.preventDefault(); }, {passive: false});
 addEventListener('blur', () => { ptrs.clear(); keyMask = 0; holdTurbo = false; updatePtrs(); });
 
 // ---------- keyboard ----------
@@ -1390,8 +1463,8 @@ const KEYMAP = {ArrowRight: 'right', ArrowLeft: 'left', ArrowDown: 'down', Arrow
 function onKey(e) {
   if (e.target.closest && e.target.closest('input, textarea')) return;
   const down = e.type === 'keydown';
-  if (e.code === 'Escape' && down) { dlgOpen ? closeDlg() : openMenu(); e.preventDefault(); return; }
-  if (menuOpen) return;
+  if (e.code === 'Escape' && down) { if (dlgOpen) closeDlg(); else if (!homeOpen) openMenu(); else if (loaded) showHome(false); e.preventDefault(); return; }
+  if (menuOpen || homeOpen) return;
   if (down) unlockAudio();
   if (e.code === 'Space') { holdTurbo = down; e.preventDefault(); return; }
   if (e.code === 'KeyF' && down) { cycleFocus(); return; }
@@ -1425,12 +1498,19 @@ function pollGamepad() {
 function updatePauseBtn() {
   $('#pPause').innerHTML = paused ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
   $('#pPause').setAttribute('aria-label', paused ? 'Weiter' : 'Pause');
-  const b = $('#mPause');
-  b.textContent = !loaded ? 'Spiel öffnen' : paused ? 'Weiterspielen (pausiert)' : 'Weiterspielen';
+  $('#mGo').textContent = loaded ? 'Weiter' : 'Fertig'; $('#mPause svg').classList.toggle('hid', !loaded);
+  $('#mTtl').textContent = loaded ? gameName : 'Einstellungen';
+  $('#mIcon').classList.toggle('hid', !loaded); setTile($('#mIcon'), loaded ? curMeta : null);
+  const on = cheats.filter((c) => c.on).length; $('#mChtN').textContent = !loaded || !cheats.length ? '' : on ? on + ' aktiv' : 'Alle aus';
   $('#mReset').disabled = !loaded; $('#mImp').disabled = !loaded; $('#mCht').disabled = !loaded;
   $('#mExp').disabled = !loaded; $('#mExp').classList.remove('hid');
 }
-function openMenu() { updatePauseBtn(); openDlg('sheet'); }
+function openMenu() {
+  updatePauseBtn();
+  const s = [$('#s0'), $('#s1')].find((e) => getComputedStyle(e).display !== 'none'); // Menü beginnt unter dem ersten sichtbaren Bildschirm
+  root.style.setProperty('--st', Math.round(s.getBoundingClientRect().bottom) + 'px');
+  openDlg('sheet'); showTab(menuTab);
+}
 function closeMenu() { closeDlg(); }
 function cycleFocus() { cfg.focus = {both: 'top', top: 'bottom', bottom: 'both'}[cfg.focus]; saveCfg(); applyCfg(); }
 $('#menuBtn').addEventListener('click', () => { unlockAudio(); openMenu(); });
@@ -1446,13 +1526,12 @@ $('#screens').addEventListener('click', (e) => {
 });
 $('#pLayout').addEventListener('click', () => { cfg.layout1 = !cfg.layout1; saveCfg(); applyCfg(); });
 $('#cTurbo').addEventListener('click', () => { cfg.turbo = !cfg.turbo; saveCfg(); applyCfg(); });
-$('#mClose').addEventListener('click', closeMenu);
 $('#pFocus').addEventListener('click', cycleFocus);
-$('#mPause').addEventListener('click', () => { if (!loaded) { closeMenu(); $('#romIn').click(); return; } paused = false; updatePauseBtn(); closeMenu(); });
-$('#mOpen').addEventListener('click', () => { closeMenu(); $('#romIn').click(); });
+$('#mPause').addEventListener('click', () => { if (loaded) { paused = false; updatePauseBtn(); if (homeOpen) showHome(false); } closeMenu(); });
 $('#mReset').addEventListener('click', () => { if (!loaded) return; closeMenu(); restartCurrent('Neu gestartet'); });
 document.querySelectorAll('[data-render]').forEach((b) => b.addEventListener('click', () => { cfg.render = b.dataset.render; saveCfg(); applyCfg(); }));
-document.querySelectorAll('[data-tspd]').forEach((b) => b.addEventListener('click', () => { cfg.turboSpeed = +b.dataset.tspd; saveCfg(); applyCfg(); }));
+document.querySelectorAll('[data-tempo]').forEach((b) => b.addEventListener('click', () => { const v = +b.dataset.tempo; cfg.turbo = v > 0; if (v) cfg.turboSpeed = v; saveCfg(); applyCfg(); }));
+document.querySelectorAll('[data-lay]').forEach((b) => b.addEventListener('click', () => { cfg.layout1 = b.dataset.lay === '1'; saveCfg(); applyCfg(); }));
 document.querySelectorAll('[data-focus]').forEach((b) => b.addEventListener('click', () => { cfg.focus = b.dataset.focus; saveCfg(); applyCfg(); }));
 document.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', () => {
   const o = b.dataset.opt; cfg[o] = !cfg[o]; saveCfg(); applyCfg();
@@ -1468,7 +1547,7 @@ function openDlg(id) {
   if (dlgOpen && dlgOpen !== id) $('#' + dlgOpen).classList.add('hid');
   dlgOpen = id; menuOpen = true;
   $('#' + id).classList.remove('hid');
-  const x = $('#' + id + ' .x'); if (x) x.focus();
+  const x = $('#' + id + ' [data-first]'); if (x) x.focus({preventScroll: true});
 }
 function closeDlg() {
   if (dlgOpen) $('#' + dlgOpen).classList.add('hid');
@@ -1477,6 +1556,80 @@ function closeDlg() {
 }
 document.querySelectorAll('.dlg').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) closeDlg(); }));
 document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeDlg));
+
+// ---------- menu sheet: tabs, previews, swipe down ----------
+let menuTab = 'spiel';
+function showTab(t) {
+  menuTab = t;
+  document.querySelectorAll('[data-pane]').forEach((p) => p.classList.toggle('hid', p.dataset.pane !== t));
+  document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === t)));
+  if (t === 'bild') setTimeout(drawThumbs, 30);
+  if (t === 'stand') showSaveInfo();
+}
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+{
+  const h = $('#sheet .shd'), sh = $('#sheet .sht'); let y0 = null, dy = 0;
+  h.addEventListener('pointerdown', (e) => { if (!e.target.closest('button') && !root.classList.contains('wide')) { y0 = e.clientY; dy = 0; h.setPointerCapture(e.pointerId); } });
+  h.addEventListener('pointermove', (e) => { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); sh.style.transform = 'translateY(' + dy + 'px)'; });
+  const end = () => { if (y0 === null) return; y0 = null; sh.style.transform = ''; if (dy > 70) closeDlg(); };
+  h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+}
+// Vorschau der vier Darstellungen: echter Ausschnitt aus dem laufenden Spiel, sonst das Icon des letzten Spiels
+function thumbSource() {
+  if (loaded && FBu[0]) return FBu[cfg.swap ? 1 : 0].slice();
+  const c = document.createElement('canvas'); c.width = 256; c.height = 192;
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  x.fillStyle = (heroMeta && heroMeta.color) || '#2b2f8f'; x.fillRect(0, 0, 256, 192);
+  const im = $('#hIcon');
+  if (heroMeta && heroMeta.icon && im.complete && im.naturalWidth) x.drawImage(im, 112, 80);
+  else for (let r = 0; r < 26; r++) for (let q = 0; q < 26; q++) if (Math.hypot(r - 12.5, q - 12.5) < 12) { x.fillStyle = q > r ? '#ffd23f' : '#ff5a48'; x.fillRect(115 + q, 83 + r, 1, 1); }
+  return new Uint8Array(x.getImageData(0, 0, 256, 192).data.buffer);
+}
+function busiest(d) {
+  const u = new Uint32Array(d.buffer, d.byteOffset, 256 * 192); let best = -1, bx = 100, by = 77;
+  for (let y = 4; y + 38 < 190; y += 14) for (let x = 4; x + 56 < 252; x += 16) {
+    let n = 0;
+    for (let j = y; j < y + 38; j += 2) for (let i = x; i < x + 56; i++) if (u[j * 256 + i] !== u[j * 256 + i + 1]) n++;
+    if (n > best) { best = n; bx = x; by = y; }
+  }
+  return best > 0 ? [bx, by] : [100, 77];
+}
+function drawThumbs() {
+  if (menuTab !== 'bild' || dlgOpen !== 'sheet') return;
+  const d = thumbSource(), [x, y] = loaded ? busiest(d) : [100, 77];
+  const c = document.createElement('canvas'); c.width = 256; c.height = 192;
+  c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.buffer, d.byteOffset, d.length), 256, 192), 0, 0);
+  const gl = ensureGL();
+  if (gl) { gv[0].width = 1024; gv[0].height = 768; scaleG[0] = 4; }
+  document.querySelectorAll('[data-render]').forEach((b) => {
+    const t = b.querySelector('canvas').getContext('2d', {alpha: false}), m = b.dataset.render;
+    t.imageSmoothingEnabled = m !== 'sharp';
+    if (gl && (m === 'xbr' || m === 'retro')) { drawGL(0, d, m); t.drawImage(gv[0], x * 4, y * 4, 224, 152, 0, 0, 224, 152); }
+    else t.drawImage(c, x, y, 56, 38, 0, 0, 224, 152);
+  });
+  scaleG[0] = 0; sizeCanvases(); if (loaded) drawScreens();
+}
+const sameDay = (a, b) => a.toDateString() === b.toDateString();
+function dayWord(t) {
+  const d = new Date(t), n = new Date(), y = new Date(); y.setDate(n.getDate() - 1);
+  return sameDay(d, n) ? 'heute' : sameDay(d, y) ? 'gestern' : '';
+}
+function fmtDay(t) {
+  const d = new Date(t), w = dayWord(t); if (w) return w;
+  const o = {day: 'numeric', month: 'short'};
+  if (Date.now() - t < 12096e5) o.weekday = 'short';
+  if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric';
+  return d.toLocaleDateString('de-DE', o);
+}
+async function showSaveInfo() {
+  let txt = 'Kein Spiel gestartet', ok = false;
+  if (loaded) {
+    const t = await idbGet('saves', 'savt:' + gameID), s = await idbGet('saves', 'sav:' + gameID);
+    ok = !!(s && s.length >= 64);
+    txt = !ok ? 'Noch kein Spielstand' : t ? 'Gesichert, ' + fmtDay(t) + ' um ' + new Date(t).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}) : 'Spielstand gesichert';
+  }
+  $('#savInfo').textContent = txt; $('#savBox').classList.toggle('no', !ok);
+}
 
 // ---------- library ----------
 const u32le = (d, o) => (d[o] | d[o + 1] << 8 | d[o + 2] << 16 | d[o + 3] << 24) >>> 0;
@@ -1541,9 +1694,16 @@ async function storeGame(data, name, meta) {
   return ok;
 }
 async function loadGameById(id) {
-  const blob = await idbGet('roms', 'rom:' + id), meta = await idbGet('roms', 'meta:' + id);
-  if (!blob) { toast('Dieses Spiel ist hier nicht mehr gespeichert.'); return; }
-  await startGame(new Uint8Array(await blob.arrayBuffer()), meta ? meta.name : 'Spiel.nds');
+  if (starting || reloading || loadingId) return;
+  loadingId = id;
+  try {
+    const blob = await idbGet('roms', 'rom:' + id), meta = await idbGet('roms', 'meta:' + id);
+    if (!blob) { toast('Dieses Spiel ist hier nicht mehr gespeichert.'); return; }
+    if (meta) renderHero(meta);
+    setBusy('Spiel wird geladen …'); $('#home').scrollTop = 0;
+    await startGame(new Uint8Array(await blob.arrayBuffer()), meta ? meta.name : 'Spiel.nds');
+  } catch (e) { toast('Spiel konnte nicht geladen werden: ' + (e.message || e), 4000); }
+  finally { loadingId = ''; if (!reloading) setBusy(''); }
 }
 async function migrateLegacy() {
   // ältere Version: nur ein Spiel unter "last"
@@ -1559,63 +1719,129 @@ async function migrateLegacy() {
     }
   } catch (e) {}
 }
-const fmtSize = (n) => n >= 1048576 ? Math.round(n / 1048576) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
-const fmtDate = (t) => new Date(t).toLocaleDateString('de-DE', {day: 'numeric', month: 'short'});
-async function refreshLast() {
-  const id = await idbGet('roms', 'lastId');
-  const m = id && await idbGet('roms', 'meta:' + id);
-  const b = $('#lastBtn');
-  if (m) { b.textContent = 'Weiterspielen: ' + (m.title || cleanName(m.name)); b.dataset.id = m.id; b.classList.remove('hid'); }
-  else b.classList.add('hid');
-  const all = await idbAll('roms', 'meta:');
-  $('#libBtn').classList.toggle('hid', !all.length);
-}
-async function renderLib() {
-  const list = (await idbAll('roms', 'meta:')).sort((a, b) => (b.played || 0) - (a.played || 0));
-  const box = $('#libList'); box.textContent = '';
-  if (!list.length) { const p = document.createElement('p'); p.textContent = 'Noch keine Spiele. Öffne ein Spiel – danach erscheint es hier automatisch.'; box.append(p); }
-  for (const m of list) {
-    const card = document.createElement('div'); card.className = 'gm';
-    const open = document.createElement('button'); open.type = 'button'; open.className = 'gmo';
-    const img = document.createElement('img'); img.alt = ''; img.width = 48; img.height = 48;
-    if (m.icon && m.icon.startsWith('data:image/png')) img.src = m.icon;
-    const tx = document.createElement('span');
-    const b = document.createElement('b'); b.textContent = m.title || cleanName(m.name);
-    const sm = document.createElement('small'); sm.textContent = [m.pub, fmtSize(m.size), m.played ? 'zuletzt ' + fmtDate(m.played) : ''].filter(Boolean).join(' · ');
-    tx.append(b, sm); open.append(img, tx);
-    open.addEventListener('click', () => { closeDlg(); unlockAudio(); loadGameById(m.id); });
-    const del = document.createElement('button'); del.type = 'button'; del.className = 'gdel'; del.textContent = '×';
-    del.setAttribute('aria-label', 'Aus der Bibliothek entfernen');
-    del.addEventListener('click', async () => {
-      if (!del.classList.contains('arm')) {
-        del.classList.add('arm'); del.textContent = 'Entfernen?';
-        setTimeout(() => { del.classList.remove('arm'); del.textContent = '×'; }, 3000);
-        return;
-      }
-      await idbDel('roms', 'rom:' + m.id); await idbDel('roms', 'meta:' + m.id);
-      if ((await idbGet('roms', 'lastId')) === m.id) await idbDel('roms', 'lastId');
-      refreshLast(); renderLib();
-    });
-    card.append(open, del); box.append(card);
-  }
-  const info = $('#libInfo');
-  info.textContent = 'Spielstände bleiben erhalten, auch wenn du ein Spiel entfernst.';
+const fmtSize = (n) => n >= 1073741824 ? (n / 1073741824).toLocaleString('de-DE', {maximumFractionDigits: 1}) + ' GB' : n >= 1048576 ? Math.round(n / 1048576) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+
+// ---------- Startseite ----------
+let heroMeta = null, homeSeq = 0;
+const gameTitle = (m) => m.title || cleanName(m.name);
+const okIcon = (m) => !!(m.icon && m.icon.startsWith('data:image/png'));
+// Hintergrundfarbe aus dem Spiel-Icon: kräftigster Farbton, so abgedunkelt, dass weiße Schrift gut lesbar ist
+async function iconColor(icon) {
+  const plain = '#33364a';
+  if (!icon) return plain;
   try {
-    if (navigator.storage && navigator.storage.estimate) {
-      const e = await navigator.storage.estimate();
-      if (e.usage != null && e.quota) info.textContent += ' Belegt: ' + fmtSize(e.usage) + ' von ' + fmtSize(e.quota) + '.';
+    const im = new Image(); im.src = icon; await im.decode();
+    const c = document.createElement('canvas'); c.width = c.height = 32;
+    const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+    const d = x.getImageData(0, 0, 32, 32).data, bins = Array.from({length: 12}, () => [0, 0, 0, 0]);
+    let all = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 128) continue;
+      const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), k = mx - mn;
+      all += 255; if (k < 30) continue;
+      const h = (mx === r ? ((g - b) / k + 6) % 6 : mx === g ? (b - r) / k + 2 : (r - g) / k + 4) * 2;
+      const q = bins[Math.round(h) % 12]; q[0] += k; q[1] += r * k; q[2] += g * k; q[3] += b * k;
     }
-  } catch (e) {}
+    // Gelb und Orange werden abgedunkelt zu Schlammbraun: lieber die nächste kräftige Farbe nehmen
+    const score = (b, k) => b[0] * (k === 1 || k === 2 ? 0.2 : 1);
+    let k = 0; bins.forEach((b, n) => { if (score(b, n) > score(bins[k], k)) k = n; });
+    const top = bins[k];
+    if (top[0] < all * 0.02) return plain;
+    if (k === 1 || k === 2) return '#2a3f7a';
+    const [r, g, b] = [top[1] / top[0], top[2] / top[0], top[3] / top[0]], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    const h = (mx === r ? ((g - b) / (mx - mn) + 6) % 6 : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4) * 60;
+    const sat = Math.min(0.75, Math.max(0.5, (mx - mn) / Math.max(1, 255 - Math.abs(mx + mn - 255))));
+    const rgb = (l) => [0, 8, 4].map((n) => { const q = (n + h / 30) % 12; return l - sat * Math.min(l, 1 - l) * Math.max(-1, Math.min(q - 3, 9 - q, 1)); });
+    const lum = (v) => v.map((c) => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4).reduce((a, c, n) => a + c * [0.2126, 0.7152, 0.0722][n], 0);
+    let l = 0.42; while (1.05 / (lum(rgb(l)) + 0.05) < 7) l -= 0.01;
+    return '#' + rgb(l).map((c) => Math.round(c * 255).toString(16).padStart(2, '0')).join('');
+  } catch (e) { return plain; }
 }
-function openLib() { openDlg('lib'); renderLib(); }
-$('#libBtn').addEventListener('click', () => { unlockAudio(); openLib(); });
-$('#mLib').addEventListener('click', openLib);
-$('#libAdd').addEventListener('click', () => { closeDlg(); $('#romIn').click(); });
-$('#lastBtn').addEventListener('click', async () => {
-  const b = $('#lastBtn'); unlockAudio(); b.disabled = true;
-  try { await loadGameById(b.dataset.id); } catch (e) { toast('Spiel konnte nicht geladen werden.'); }
-  b.disabled = false;
+function setTile(el, m) {
+  el.textContent = ''; el.style.setProperty('--hc', (m && m.color) || '#33364a');
+  if (m && okIcon(m)) { const im = document.createElement('img'); im.alt = ''; im.src = m.icon; el.append(im); }
+  else el.textContent = m ? (gameTitle(m)[0] || '?').toUpperCase() : '';
+}
+function renderHero(m) {
+  heroMeta = m;
+  $('#home').classList.toggle('empty', !m);
+  $('#hero').style.setProperty('--hc', m ? m.color || '#33364a' : '#2b2f8f');
+  const t = m ? gameTitle(m) : 'DS-Emulator', h = $('#hTtl');
+  h.textContent = t; h.classList.toggle('long', t.length > 15 || t.split(/\s/).some((w) => w.length > 12));
+  const ic = $('#hIcon'), on = !!(m && okIcon(m));
+  if (on) ic.src = m.icon;
+  ic.classList.toggle('hid', !on); $('#hLogo').classList.toggle('hid', on);
+  const run = loaded && m && m.id === gameID;
+  $('#hSub').textContent = !m ? '' : run ? 'Läuft gerade und wartet auf dich' : m.played ? 'Zuletzt gespielt: ' + fmtDay(m.played) : '';
+  $('#hMore').classList.toggle('hid', !!run);
+  $('#hDel').classList.add('hid'); $('#hMore').setAttribute('aria-expanded', 'false');
+}
+function setBusy(txt) {
+  $('#home').classList.toggle('busy', !!txt);
+  $('#lastBtn').disabled = !!txt; $('#libAdd').disabled = !!txt; $('#openBtn').disabled = !!txt || !ready;
+  if (txt) $('#loadTxt').textContent = txt;
+  else if (ready) $('#loadTxt').textContent = 'Bereit. Öffne ein Spiel, das du besitzt.';
+}
+async function removeGame(m) {
+  await idbDel('roms', 'rom:' + m.id); await idbDel('roms', 'meta:' + m.id);
+  if ((await idbGet('roms', 'lastId')) === m.id) await idbDel('roms', 'lastId');
+  toast('Entfernt. Der Spielstand bleibt erhalten.', 3000);
+  refreshLast();
+}
+async function refreshLast() {
+  const seq = ++homeSeq;
+  const list = (await idbAll('roms', 'meta:')).sort((a, b) => (b.played || 0) - (a.played || 0));
+  for (const m of list) {
+    if (m.color) continue;
+    m.color = await iconColor(okIcon(m) ? m.icon : '');
+    const cur = await idbGet('roms', 'meta:' + m.id); if (cur) { cur.color = m.color; await idbPut('roms', 'meta:' + m.id, cur); }
+  }
+  const id = loaded ? gameID : await idbGet('roms', 'lastId');
+  if (curMeta && !curMeta.color) curMeta.color = await iconColor(okIcon(curMeta) ? curMeta.icon : '');
+  if (seq !== homeSeq) return;
+  const hero = list.find((m) => m.id === id) || (loaded ? curMeta : list[0]) || null;
+  renderHero(hero);
+  const box = $('#libList'), frag = document.createDocumentFragment();
+  for (const m of list) {
+    if (hero && m.id === hero.id) continue;
+    const row = document.createElement('div'); row.className = 'gm';
+    const open = document.createElement('button'); open.type = 'button'; open.className = 'gmo';
+    const tile = document.createElement('span'); tile.className = 'tile'; setTile(tile, m);
+    const tx = document.createElement('span'), b = document.createElement('b'), sm = document.createElement('small');
+    b.textContent = gameTitle(m); sm.textContent = [m.played ? fmtDay(m.played) : '', fmtSize(m.size)].filter(Boolean).join(' · ');
+    tx.append(b, sm); open.append(tile, tx);
+    open.addEventListener('click', () => { if ($('#home').classList.contains('busy') && ready) return; unlockAudio(); loadGameById(m.id); });
+    const more = document.createElement('button'); more.type = 'button'; more.className = 'gmm';
+    more.setAttribute('aria-label', 'Mehr zu ' + gameTitle(m)); more.setAttribute('aria-expanded', 'false');
+    more.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'gact hid'; del.textContent = 'Aus der Bibliothek entfernen';
+    more.addEventListener('click', () => { const h = del.classList.toggle('hid'); more.setAttribute('aria-expanded', String(!h)); });
+    del.addEventListener('click', () => removeGame(m));
+    row.append(open, more); frag.append(row, del);
+  }
+  box.replaceChildren(frag);
+  const info = $('#libInfo');
+  try {
+    const e = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null;
+    info.textContent = e && e.usage != null && e.quota ? 'Belegt: ' + fmtSize(e.usage) + ' von ' + fmtSize(e.quota) : '';
+  } catch (e) { info.textContent = ''; }
+}
+function showHome(on) {
+  homeOpen = on;
+  $('#home').classList.toggle('hid', !on); $('#dev').inert = on;
+  if (on) { $('#home').scrollTop = 0; refreshLast(); }
+  else { acc = 0; last = performance.now(); wakePill(); }
+}
+$('#hSet').addEventListener('click', () => { unlockAudio(); openMenu(); });
+$('#mLib').addEventListener('click', () => { closeDlg(); showHome(true); });
+$('#libAdd').addEventListener('click', () => { unlockAudio(); $('#romIn').click(); });
+$('#hMore').addEventListener('click', () => { const h = $('#hDel').classList.toggle('hid'); $('#hMore').setAttribute('aria-expanded', String(!h)); });
+$('#hDel').addEventListener('click', () => { if (heroMeta) removeGame(heroMeta); });
+$('#lastBtn').addEventListener('click', () => {
+  unlockAudio();
+  if (loaded) { paused = false; updatePauseBtn(); showHome(false); } else if (heroMeta) loadGameById(heroMeta.id);
 });
+$('#dev').inert = true;
 const migP = migrateLegacy().then(refreshLast);
 
 // ---------- cheats (Action Replay DS) ----------
@@ -1728,7 +1954,7 @@ async function loadCheats() {
 const saveCheats = () => idbPut('saves', 'cht:' + gameID, cheats);
 function chtSummary() {
   const on = cheats.filter((c) => c.on).length;
-  $('#chtGame').textContent = loaded ? 'Für: ' + gameName + (cheats.length ? ' · ' + cheats.length + ' Cheats, ' + on + ' aktiv' : '') : 'Starte zuerst ein Spiel.';
+  $('#chtGame').textContent = loaded ? 'Für: ' + gameName + (cheats.length ? ' · ' + cheats.length + (cheats.length === 1 ? ' Cheat, ' : ' Cheats, ') + on + ' aktiv' : '') : 'Starte zuerst ein Spiel.';
 }
 function renderCheats() {
   chtSummary();
@@ -1771,6 +1997,7 @@ $('#chtClr').addEventListener('click', () => {
   cheats = []; compileCheats(); saveCheats(); $('#chtFilter').value = ''; renderCheats();
 });
 $('#mCht').addEventListener('click', () => { openDlg('cht'); renderCheats(); });
+$('#chtBack').addEventListener('click', openMenu);
 $('#chtAdd').addEventListener('click', () => {
   if (!loaded) return;
   const code = $('#chtCode').value, name = $('#chtName').value.trim() || 'Cheat ' + (cheats.length + 1);
@@ -2015,7 +2242,7 @@ $('#chtIn').addEventListener('change', async (e) => {
 });
 
 // ---------- updates ----------
-const APP_VER = 'ds-emulator-v13';
+const APP_VER = 'ds-emulator-v14';
 let updWorker = null, updClicked = false;
 function showUpdate(w) {
   updWorker = w;
@@ -2034,7 +2261,7 @@ $('#updNow').addEventListener('click', async () => {
   const num = APP_VER.replace(/\D+/g, '');
   let prev = null;
   try { prev = localStorage.getItem('dsemu-ver'); localStorage.setItem('dsemu-ver', APP_VER); } catch (e) {}
-  if (num) $('#appVer').textContent = 'Version ' + num + '.';
+  if (num) $('#appVer').textContent = 'Version ' + num;
   if (num && prev && prev !== APP_VER) setTimeout(() => toast('Neue Version installiert (Version ' + num + ').', 3500), 1200);
 }
 
@@ -2094,7 +2321,7 @@ $('#savIn').addEventListener('change', async (e) => {
     }
     const dsv = hasCookie(b) ? b : rawToDsv(b);
     if (!dsv) { toast('Unbekanntes Spielstand-Format (Größe ' + b.length + ' Byte).', 4500); return; }
-    if (!(await idbPut('saves', 'sav:' + gameID, dsv))) { toast('Spielstand konnte in diesem Browser nicht gespeichert werden.', 4500); return; }
+    if (!(await idbPut('saves', 'sav:' + gameID, dsv)) || !(await idbPut('saves', 'savt:' + gameID, Date.now()))) { toast('Spielstand konnte in diesem Browser nicht gespeichert werden.', 4500); return; }
     closeMenu();
     restartCurrent('Spielstand importiert');
   } catch (er) { toast('Import fehlgeschlagen: ' + (er.message || er), 4500); }
