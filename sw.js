@@ -1,5 +1,5 @@
 // Service Worker: hält die App offline verfügbar (Cache zuerst, dann Netz).
-const CACHE = 'ds-emulator-v15';
+const CACHE = 'ds-emulator-v16';
 const FILES = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', (e) => {
   // Immer frisch vom Server laden und nur installieren, wenn die Seite wirklich zu dieser Version gehört
