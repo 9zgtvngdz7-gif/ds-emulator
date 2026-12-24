@@ -1,12 +1,13 @@
 # DS-Emulator
 
-Web-App zum Spielen eigener `.nds`-Dateien im Browser – auch offline als App auf dem Home-Bildschirm (iPhone: Safari → Teilen → „Zum Home-Bildschirm“).
+Web-App zum Spielen eigener `.nds`- und `.gba`-Dateien im Browser – auch offline als App auf dem Home-Bildschirm (iPhone: Safari → Teilen → „Zum Home-Bildschirm“).
 
 Es sind keine Spiele enthalten. Spiele und Spielstände bleiben auf dem Gerät und werden nirgends hochgeladen.
 
 ## Technik und Lizenz
 
 - Emulation: [DeSmuME](https://github.com/TASEmulators/desmume) (GNU GPL v2, siehe `COPYING.txt`) als WebAssembly-Port von [desmume-wasm](https://github.com/44670/desmume-wasm), eingebettet über [Desmond](https://github.com/js-emulators/desmond)
+- GBA-Emulation: [mGBA 0.10.2](https://github.com/mgba-emu/mgba/tree/0.10.2) von Vicki Pfau (Mozilla Public License 2.0), unverändert zu WebAssembly übersetzt. Schnittstelle, Bauanleitung und Lizenztext liegen in [`gba-kern/`](gba-kern)
 - Upscaling: xBR-lv2-Shader von Hyllian (MIT-Lizenz, aus [libretro/glsl-shaders](https://github.com/libretro/glsl-shaders))
 - ZIP-Unterstützung: [fflate](https://github.com/101arrowz/fflate) (MIT)
 - Schrift: Rubik (SIL Open Font License, über Fontsource)

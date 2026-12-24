@@ -2,7 +2,7 @@
   "name": "DS-Emulator",
   "short_name": "DS-Emulator",
   "lang": "de",
-  "description": "Emulator für Handheld-Spiele mit zwei Bildschirmen – läuft offline.",
+  "description": "Emulator für DS- und GBA-Spiele – läuft offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
