@@ -45,6 +45,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
       <button id="menuBtn" type="button" aria-label="Menü öffnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <div class="ttl"><b id="gName">DS-Emulator</b><small id="stat">Emulator lädt …</small></div>
     </div>
+    <div class="dkb"><button type="button" id="dPause" aria-label="Pause"></button><button type="button" id="dTurbo" aria-label="Tempo wechseln" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6.5l8.5 5.5L3 17.5zM12.5 6.5l8.5 5.5-8.5 5.5z"/></svg><span id="dTurboN">1×</span></button><button type="button" id="dFocus" aria-label="Bildschirme wechseln"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect class="ft" x="6" y="2.5" width="12" height="8.5" rx="1.5"/><rect class="fb" x="6" y="13" width="12" height="8.5" rx="1.5"/></svg></button><button type="button" id="dFull" aria-label="Vollbild"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
   </header>
 
 <style>
@@ -388,9 +389,55 @@ body:has(#sheet:not(.hid)) #toast{bottom:calc(84px + env(safe-area-inset-bottom)
 .gpg[data-g=Tasten]{grid-template-columns:repeat(2,minmax(0,1fr))}
 .gpg .row{min-height:48px;border:2px solid transparent;padding:4px 12px}.gpg .rv{text-align:right;color:#d6d8e6}
 .gpg .row.on{background:#2f6b47}.gpg .row[aria-pressed=true]{border-color:var(--acc)}
-#gpBar{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));margin:14px -16px 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:#1a1b24;box-shadow:0 -12px 24px rgba(10,10,16,.7)}#gpBar.hid{display:none}
-#gpBar b{display:block;margin:0 2px 10px;font-weight:500}
+#gpBar,.gbar{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));margin:14px -16px 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:#1a1b24;box-shadow:0 -12px 24px rgba(10,10,16,.7)}#gpBar.hid,.gbar.hid{display:none}
+#gpBar b,.gbar b{display:block;margin:0 2px 10px;font-weight:500}
 .gpn :focus{outline:3px solid #fff!important;outline-offset:-3px}
+.dkb{display:none}
+.desk .pill,.desk #hud,.desk .l1,.desk .tch,.desk.nopad #mPads{display:none!important}
+.desk.L1 .l2{display:flex}
+html:not(.desk) .dko{display:none!important}
+.desk .bar{justify-content:space-between;height:44px;padding:0 10px}
+.desk .mid{min-height:0;gap:8px}
+.desk .bar #menuBtn,.dkb button{width:36px;height:36px;border-radius:10px;border:0;background:transparent;color:#fff;padding:0;display:grid;place-items:center}
+.desk .dkb{display:flex;gap:4px}
+.dkb svg{width:20px;height:20px}
+.dkb #dTurbo{width:auto;display:flex;align-items:center;gap:6px;padding:0 10px;font-size:14px;font-variant-numeric:tabular-nums}
+.dkb #dTurbo[aria-pressed=true]{background:rgba(255,255,255,.2)}
+.desk .bar button:hover{background:rgba(255,255,255,.16)}
+.desk .ttl{display:flex;align-items:baseline;gap:10px}
+.desk .ttl b{font-size:15px}
+.gba #dFocus{display:none}
+.fo-top #dFocus .ft,.fo-bottom #dFocus .fb{fill:currentColor}
+.desk.nopad #dev{grid-template-columns:minmax(0,1fr);grid-template-rows:44px minmax(0,1fr);grid-template-areas:"bar" "scr"}
+.desk.L1 #screens{gap:8px}
+.desk.idle #screens{cursor:none}
+.desk.fsc.nopad #dev{grid-template-rows:minmax(0,1fr);grid-template-areas:"scr"}
+.desk.fsc.nopad .bar{position:fixed;top:0;left:0;right:0;z-index:4;background:rgba(0,0,0,.72);transition:opacity .2s,visibility .2s}
+.desk.fsc.nopad.idle .bar{opacity:0;visibility:hidden}
+.gpg[data-g=Kurzbefehle]{grid-template-columns:minmax(0,1fr)}
+#syDlg{place-items:center;padding:16px}
+#syDlg .sht{width:min(440px,100%);height:auto;min-height:0;border-radius:24px;padding:22px 18px 18px;gap:10px;animation:none;display:flex}
+#syDlg h2{margin:0;font-size:20px;font-weight:700}#syDlg p{margin:0 0 4px;font-size:15px;line-height:1.45;color:#b9bbcc}#syDlg p:last-child{margin:4px 0 0;font-size:14px}
+#syDlg .row{min-height:60px}#syDlg .row.pri small{color:inherit;opacity:.85}
+.grid #libList{display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:20px 18px;margin-top:8px}
+.grid .gm{position:relative;display:block;min-height:0}
+.grid .gmo{position:relative;width:100%;flex-direction:column;align-items:stretch;gap:9px;border-radius:16px}
+.grid .gmo .tile{width:100%;height:auto;aspect-ratio:4/3;border-radius:16px;font-size:44px}
+.grid .gmo .tile img{width:72px;height:72px}
+.grid .gmo .gsh{order:-1;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:16px;margin:0}
+.grid .gmo.has .tile{position:absolute;left:8px;top:8px;width:42px;height:42px;border-radius:11px;font-size:19px;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.grid .gmo.has .tile img{width:32px;height:32px}
+.grid .gmo>span:not(.tile){flex:none;padding:0 32px 0 2px}
+.grid .gmo b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid .gmm{position:absolute;right:0;bottom:0;margin:0}
+.grid .gmo .gsh,.grid .gmo .tile{transition:filter .15s}.desk.grid .gmo:hover .gsh,.desk.grid .gmo:hover>.tile{filter:brightness(1.14)}
+.grid.wide #home:not(.empty){grid-template-columns:minmax(320px,38%) minmax(0,1fr)}
+.grid.wide .hls{padding-left:28px;padding-right:28px}
+.grid .hinf h1{font-size:34px}.grid .hinf h1.long{font-size:28px}
+.grid .gmo small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid:not(.empty) .hls p:first-of-type{margin-top:24px}
+.grid.wide #home.shot #hPic{width:min(88%,440px);height:auto;margin:auto 0}
+#syDlg .row.pri{justify-content:flex-start}
 .row small:empty{display:none}
 .lic{white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;max-height:320px;overflow:auto;background:rgba(0,0,0,.25);border-radius:10px;padding:10px}
 summary{cursor:pointer;font-size:14px;padding:6px 0}
@@ -405,11 +452,12 @@ summary{cursor:pointer;font-size:14px;padding:6px 0}
     <button class="row" id="mCht" type="button">Cheats<span class="rv" id="mChtN"></span></button>
     <div class="two"><button class="row" id="mReset" type="button">Neu starten</button><button class="row" id="mLid" type="button">DS zuklappen</button></div>
     <button class="row mid1" id="mLib" type="button">Zur Bibliothek</button>
-    <p>Kein Ton? Tippe einmal auf den Bildschirm und prüfe die Lautstärke. Vor iOS 17 muss auch der Stummschalter aus sein.</p>
+    <p class="tch">Kein Ton? Tippe einmal auf den Bildschirm und prüfe die Lautstärke. Vor iOS 17 muss auch der Stummschalter aus sein.</p>
     </div>
     <div class="pane hid" data-pane="bild">
     <div class="ths" role="group" aria-label="Bilddarstellung"><button type="button" data-render="sharp"><canvas width="224" height="152"></canvas>Scharf</button><button type="button" data-render="smooth"><canvas width="224" height="152"></canvas>Weich</button><button type="button" data-render="xbr" aria-label="Upscaling mit xBR"><canvas width="224" height="152"></canvas>xBR</button><button type="button" data-render="retro" aria-label="Retro-LCD"><canvas width="224" height="152"></canvas>LCD</button></div>
     <div class="sr"><span>Zeigen</span><div class="sg" role="group" aria-label="Bildschirme zeigen"><button type="button" data-focus="both">Beide</button><button type="button" data-focus="top">Oben</button><button type="button" data-focus="bottom">Unten</button></div></div>
+    <div class="sr dko nds"><span>Anordnung</span><div class="sg" role="group" aria-label="Anordnung der Bildschirme"><button type="button" data-arr="auto" aria-label="Automatisch">Auto</button><button type="button" data-arr="side" aria-label="Nebeneinander">Daneben</button><button type="button" data-arr="stack" aria-label="Übereinander">Darunter</button></div></div>
     <div class="sr"><span>Layout</span><div class="sg" role="group" aria-label="Layout"><button type="button" data-lay="1">Schwarz</button><button type="button" data-lay="0">Blau</button></div></div>
     <button class="row" type="button" data-opt="swap" aria-pressed="false">Bildschirme tauschen<span class="sw"></span></button>
     <button class="row" id="awRow" type="button" data-opt="awake" aria-pressed="true"><span>Display bleibt an<small>Solange ein Spiel läuft</small></span><span class="sw"></span></button>
@@ -421,7 +469,7 @@ summary{cursor:pointer;font-size:14px;padding:6px 0}
     <button class="row" type="button" data-opt="pad" aria-pressed="true">Bildschirmtasten<span class="sw"></span></button>
     <button class="row" id="mPads" type="button"><span>Tasten anpassen<small>Größe, Position und Deckkraft</small></span><span class="rv chev"></span></button>
     <button class="row" id="mGp" type="button"><span>Controller<small id="gpInfo">Nicht verbunden</small></span><span class="rv chev"></span></button>
-    <div class="box"><h3>Tastatur</h3><dl class="kys"><div><dt>Kreuz</dt><dd>Pfeile</dd></div><div><dt>Start</dt><dd>Enter</dd></div><div><dt>A</dt><dd>X</dd></div><div><dt>Select</dt><dd>Shift</dd></div><div><dt>B</dt><dd>Y oder Z</dd></div><div><dt>L</dt><dd>Q</dd></div><div><dt>X</dt><dd>S</dd></div><div><dt>R</dt><dd>W</dd></div><div><dt>Y</dt><dd>A</dd></div><div><dt>Turbo</dt><dd>Leertaste</dd></div><div><dt>Pause</dt><dd>P</dd></div><div><dt>Menü</dt><dd>Esc</dd></div><div><dt>Zeigen</dt><dd>F</dd></div></dl></div>
+    <button class="row" id="mKb" type="button"><span>Tastatur<small>Tasten und Kurzbefehle</small></span><span class="rv chev"></span></button>
     <p class="nds">Der untere Bildschirm reagiert auf Finger und Maus.</p>
     </div>
     <div class="pane hid" data-pane="stand">
@@ -438,7 +486,7 @@ summary{cursor:pointer;font-size:14px;padding:6px 0}
     <div class="box bak hid" id="dbxBox"><h3>Automatisch in Dropbox</h3>
     <p id="dbxTxt"></p>
     <button class="row pri mid1" id="dbxSet" type="button">Einrichten</button>
-    <div class="two hid" id="dbxBtns"><button class="row" id="dbxNow" type="button">Jetzt sichern</button><button class="row" id="dbxGet" type="button">Zurückholen</button></div>
+    <div class="two hid" id="dbxBtns"><button class="row" id="dbxNow" type="button">Jetzt abgleichen</button><button class="row" id="dbxGet" type="button">Zurückholen</button></div>
     <button class="lnk hid" id="dbxOff" type="button">Verbindung trennen</button></div>
     <div class="box bak" id="bakBox"><h3>Sicherung für alles</h3>
     <p>Alle Spielstände, Speicherpunkte und Cheats in einer Datei, zum Beispiel für iCloud. Die Spiele selbst sind nicht dabei.</p>
@@ -831,6 +879,24 @@ Public License instead of this License.
     <div id="gpBar" class="hid"><b id="gpBarT"></b><div class="two"><button class="row" id="gpClr" type="button">Leer lassen</button><button class="row" id="gpNo" type="button">Abbrechen</button></div></div>
   </div>
 </div>
+<div id="kbDlg" class="dlg hid" role="dialog" aria-modal="true" aria-labelledby="kbTtl">
+  <div class="sht pnl">
+    <header class="shd"><button class="rnd" id="kbBack" type="button" data-first aria-label="Zurück zum Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="kbTtl">Tastatur</h2><button class="rnd" data-close type="button" aria-label="Tastatur schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <p>Klicke auf eine Zeile und drücke dann die neue Taste. Drückst du nur eine Taste, leuchtet die passende Zeile auf. Esc öffnet und schließt immer das Menü.</p>
+    <div id="kbList"></div>
+    <button class="row mid1" id="kbRst" type="button">Standard wiederherstellen</button>
+    <div id="kbBar" class="hid gbar"><b id="kbBarT"></b><div class="two"><button class="row" id="kbClr" type="button">Leer lassen</button><button class="row" id="kbNo" type="button">Abbrechen</button></div></div>
+  </div>
+</div>
+<div id="syDlg" class="dlg hid" role="dialog" aria-modal="true" aria-labelledby="syTtl">
+  <div class="sht">
+    <h2 id="syTtl">Zwei Spielstände</h2>
+    <p id="syTxt"></p>
+    <button class="row" id="syHere" type="button" data-first><span>Dieses Gerät<small id="syHereT"></small></span></button>
+    <button class="row" id="syThere" type="button"><span>Anderes Gerät<small id="syThereT"></small></span></button>
+    <p>Es geht nichts verloren: Der andere Stand bleibt als Kopie oder Speicherpunkt erhalten.</p>
+  </div>
+</div>
 <div id="cht" class="dlg hid" role="dialog" aria-modal="true" aria-labelledby="cTtl">
   <div class="sht pnl">
     <header class="shd"><button class="rnd" id="chtBack" type="button" data-first aria-label="Zurück zum Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="cTtl">Cheats</h2><button class="rnd" data-close type="button" aria-label="Cheats schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
@@ -922,11 +988,16 @@ const COOKIE = '|-DESMUME SAVE-|';
 const SAVE_TYPES = {512: [1, 1], 8192: [2, 2], 32768: [4, 2], 65536: [3, 2], 262144: [5, 3], 524288: [6, 3], 1048576: [7, 3], 2097152: [8, 3], 4194304: [9, 3], 8388608: [10, 3], 16777216: [11, 3], 33554432: [12, 3], 67108864: [13, 3]};
 
 // ---------- settings ----------
-const cfg = {sound: true, turbo: false, swap: false, sharp: false, pad: true, bigTop: true, layout1: true, eco: false, fullH: true, hud: true, resume: true, awake: true};
+const cfg = {sound: true, turbo: false, swap: false, sharp: false, pad: true, bigTop: true, layout1: true, eco: false, fullH: true, hud: true, resume: true, awake: true, padD: false, bigD: false};
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('dsemu-cfg') || '{}')); } catch (e) {}
 if (!['sharp', 'smooth', 'xbr', 'retro'].includes(cfg.render)) cfg.render = cfg.smooth ? 'smooth' : 'sharp';
 if (![2, 3, 4].includes(cfg.turboSpeed)) cfg.turboSpeed = 3;
 if (!['both', 'top', 'bottom'].includes(cfg.focus)) cfg.focus = 'both';
+if (!['auto', 'side', 'stack'].includes(cfg.arr)) cfg.arr = 'auto';
+// Mac und PC: Maus als Hauptgerät. Dort gelten eigene Schalter für Bildschirmtasten und Bildgröße.
+const deskMq = matchMedia('(hover: hover) and (pointer: fine)');
+let desk = deskMq.matches;
+const optKey = (o) => (desk && {pad: 'padD', bigTop: 'bigD'}[o]) || o, padOn = () => !!cfg[optKey('pad')];
 const saveCfg = () => { try { localStorage.setItem('dsemu-cfg', JSON.stringify(cfg)); } catch (e) {} };
 
 // ---------- state ----------
@@ -1179,14 +1250,15 @@ function setStat(s) { $('#stat').textContent = s; $('#hud').textContent = loaded
 let pillT = 0;
 const otherScreen = () => $(cfg.swap && !gba ? '#s1' : '#s0'); // der Bildschirm ohne Touch
 function hidePill() {
-  if (!loaded || paused || menuOpen || homeOpen || !cfg.layout1 || getComputedStyle(otherScreen()).display === 'none') return;
+  if (desk || !loaded || paused || menuOpen || homeOpen || !cfg.layout1 || getComputedStyle(otherScreen()).display === 'none') return;
   root.classList.add('pho');
   try { if (!localStorage.getItem('dsemu-pillhint')) { localStorage.setItem('dsemu-pillhint', '1'); toast('Tippe auf ' + (gba ? 'das Spielbild' : 'den ' + (cfg.swap ? 'unteren' : 'oberen') + ' Bildschirm') + ', um die Leiste wieder zu zeigen.', 4500); } } catch (e) {}
 }
 function wakePill() { root.classList.remove('pho'); clearTimeout(pillT); pillT = setTimeout(hidePill, 3000); }
 function applyCfg() {
-  root.classList.toggle('nopad', !cfg.pad);
-  document.querySelectorAll('[data-opt]').forEach((b) => b.setAttribute('aria-pressed', String(!!cfg[b.dataset.opt])));
+  root.classList.toggle('desk', desk); root.classList.toggle('nopad', !padOn());
+  document.querySelectorAll('[data-arr]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.arr === cfg.arr)));
+  document.querySelectorAll('[data-opt]').forEach((b) => b.setAttribute('aria-pressed', String(!!cfg[optKey(b.dataset.opt)])));
   if (gainNode) gainNode.gain.value = cfg.sound ? 1 : 0;
   if (glMode() && !ensureGL()) { cfg.render = 'sharp'; saveCfg(); toast('Diese Darstellung wird auf diesem Gerät nicht unterstützt.', 3500); }
   document.querySelectorAll('[data-render]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.render === cfg.render)));
@@ -1201,7 +1273,7 @@ function applyCfg() {
   root.classList.toggle('hudon', !!cfg.hud && loaded);
   fit();
   if (loaded) drawScreens();
-  wakePill();
+  wakePill(); deskBar();
 }
 let gapCache = null;
 function standaloneGap() {
@@ -1232,7 +1304,8 @@ function layoutAll() {
   standaloneGap();
   const wide = innerWidth > innerHeight * 1.15 && innerWidth >= 560;
   root.classList.toggle('wide', wide);
-  const p1 = !!cfg.layout1 && !wide;
+  const p1 = !!cfg.layout1 && !wide && !desk;
+  root.classList.toggle('grid', desk || (wide && innerHeight >= 600));
   root.classList.toggle('L1', !!cfg.layout1);
   root.classList.toggle('p1', p1);
   const foc = gba || cfg.focus !== 'both', asp = SH / SW; // ein Bildschirm oder zwei
@@ -1244,7 +1317,7 @@ function layoutAll() {
     const dw = d.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     const dh = d.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     let padMin = 0;
-    if (cfg.pad) {
+    if (padOn()) {
       const ps = getComputedStyle($('#pad'));
       padMin = Math.max($('#dpad').offsetHeight, $('.ce').offsetHeight, $('.ab').offsetHeight) + parseFloat(ps.paddingTop) + parseFloat(ps.paddingBottom) + 6;
       if (foc) padMin += $('.shl').offsetHeight + 14;
@@ -1257,13 +1330,24 @@ function layoutAll() {
     return;
   }
   const b = $('#screens');
-  const side = cfg.pad ? $('#dpad').offsetWidth + 44 : 0;
-  const W = (wide ? innerWidth - 2 * side : b.clientWidth) - 28;
-  const H = b.clientHeight - 36;
+  const side = padOn() ? $('#dpad').offsetWidth + 44 : 0;
+  const slim = desk && cfg.layout1; // schwarzes Layout am Mac: Bild bis an den Rand
+  const W = (wide ? innerWidth - 2 * side : b.clientWidth) - (slim ? 0 : 28);
+  const H = b.clientHeight - (slim ? 0 : 36);
   if (foc) {
     const w = Math.max(120, Math.floor(Math.min(W, H / asp)));
     root.classList.remove('side');
     root.style.setProperty('--wt', w + 'px'); root.style.setProperty('--wb', w + 'px');
+    sizeCanvases();
+    return;
+  }
+  if (desk) {
+    const g = slim ? 8 : 24, r = cfg.bigD ? 0.62 : 1; // unterer Bildschirm im Verhältnis zum oberen
+    const t = Math.min(W, (H - g) / (0.75 * (1 + r))), n = Math.min(H / 0.75, (W - g) / (1 + r));
+    const sd = cfg.arr === 'side' || (cfg.arr !== 'stack' && n > t);
+    root.classList.toggle('side', sd);
+    root.style.setProperty('--wt', Math.max(120, Math.floor(sd ? n : t)) + 'px');
+    root.style.setProperty('--wb', Math.max(100, Math.floor((sd ? n : t) * r)) + 'px');
     sizeCanvases();
     return;
   }
@@ -1527,6 +1611,7 @@ function headerID(data, name) {
   if (id[12] === '#' || !id.trim()) id = 'hb:' + name;
   return id;
 }
+let dbxStart = ''; // Spiel, das gerade startet
 let romPtr = 0, romName = '', starting = false, loadingId = '';
 function setBootFlag(msg, cold) {
   try { sessionStorage.setItem('dsemu-boot', JSON.stringify({m: msg || '', c: !!cold})); return sessionStorage.getItem('dsemu-boot') !== null; } catch (e) { return false; }
@@ -1557,6 +1642,8 @@ async function startGame(data, name, msg, opt = {}) { // opt.cold: von vorn star
     romSize = data.length;
     romPtr = M._prepareRomBuffer(romSize);
     M.HEAPU8.set(data, romPtr);
+    if (!opt.keep && !opt.cold) await dbxBefore(gameID);
+    dbxStart = gameID;
     const sav = await idbGet('saves', 'sav:' + gameID);
     playSec = playKept = (await idbGet('saves', 'time:' + gameID)) || 0;
     if (opt.cold || !cfg.resume) await snapDrop('auto');
@@ -1570,7 +1657,7 @@ async function startGame(data, name, msg, opt = {}) { // opt.cold: von vorn star
     toast(msg || (st === 2 ? 'Weiter an derselben Stelle' : sav ? 'Spielstand geladen' : 'Viel Spaß!') + (chtCompiled.length ? ' · Cheats aktiv' : ''));
     storeGame(data, name, meta);
   } catch (e) { toast('Start fehlgeschlagen: ' + (e.message || e), 5000); setStat('Fehler'); }
-  finally { starting = false; }
+  finally { starting = false; dbxStart = ''; }
 }
 function restartCurrent(msg, opt) {
   if (!loaded) return;
@@ -1787,7 +1874,7 @@ async function showSnaps() {
   const cards = list.map((m) => {
     const b = document.createElement('button'), im = document.createElement('img'), t = document.createElement('span');
     b.type = 'button'; b.className = 'snc'; b.dataset.slot = m.slot;
-    im.alt = ''; if (/^data:image\/jpeg/.test(m.img || '')) im.src = m.img;
+    im.alt = ''; if (/^data:image\/(jpeg|png)/.test(m.img || '')) im.src = m.img;
     t.textContent = m.slot === 'undo' ? 'Vor dem Laden' : fmtDay(m.at) + ' ' + fmtClock(m.at);
     b.append(im, t);
     b.addEventListener('click', () => { snapSel = snapSel === m.slot ? '' : m.slot; mark(); });
@@ -1963,26 +2050,6 @@ document.addEventListener('contextmenu', (e) => { if (e.target.closest('#dev')) 
 document.addEventListener('touchmove', (e) => { if (!e.target.closest('.dlg, #home, #edl input')) e.preventDefault(); }, {passive: false});
 addEventListener('blur', () => { ptrs.clear(); keyMask = 0; holdTurbo = false; updatePtrs(); });
 
-// ---------- keyboard ----------
-const KEYMAP = {ArrowRight: 'right', ArrowLeft: 'left', ArrowDown: 'down', ArrowUp: 'up', KeyX: 'a', KeyZ: 'b', KeyY: 'b', KeyS: 'x', KeyA: 'y', KeyQ: 'l', KeyW: 'r', Enter: 'start', NumpadEnter: 'start', ShiftLeft: 'select', ShiftRight: 'select', Backspace: 'select'};
-function onKey(e) {
-  if (e.target.closest && e.target.closest('input, textarea')) return;
-  const down = e.type === 'keydown';
-  if (e.code === 'Escape' && down) { if (dlgOpen) closeDlg(); else if (!homeOpen) openMenu(); else if (loaded) showHome(false); e.preventDefault(); return; }
-  if (menuOpen || homeOpen) return;
-  if (down) unlockAudio();
-  if (e.code === 'Space') { holdTurbo = down; e.preventDefault(); return; }
-  if (e.code === 'KeyF' && down) { cycleFocus(); return; }
-  if (e.code === 'KeyP' && down && loaded) { togglePause(); return; }
-  const k = KEYMAP[e.code]; if (!k || !loaded) return;
-  if (e.code === 'Enter' && document.activeElement && document.activeElement.tagName === 'BUTTON') return;
-  e.preventDefault();
-  keyMask = down ? keyMask | BIT[k] : keyMask & ~BIT[k];
-  paint();
-}
-addEventListener('keydown', onKey);
-addEventListener('keyup', onKey);
-
 // ---------- menu ----------
 function updatePauseBtn() {
   $('#pPause').innerHTML = paused ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
@@ -2006,7 +2073,7 @@ function cycleFocus() { if (gba) return; cfg.focus = {both: 'top', top: 'bottom'
 $('#menuBtn').addEventListener('click', () => { unlockAudio(); openMenu(); });
 $('#pMenu').addEventListener('click', () => { unlockAudio(); openMenu(); });
 $('#cMenu').addEventListener('click', () => { unlockAudio(); openMenu(); });
-function togglePause() { if (!loaded) return; paused = !paused; acc = 0; last = performance.now(); updatePauseBtn(); setStat(paused ? 'Pausiert' : '…'); wakePill(); }
+function togglePause() { if (!loaded) return; paused = !paused; acc = 0; last = performance.now(); updatePauseBtn(); deskBar(); setStat(paused ? 'Pausiert' : '…'); wakePill(); }
 $('#pPause').addEventListener('click', togglePause);
 $('#screens').addEventListener('click', (e) => {
   if (!loaded || e.target.closest('.pill, #lid')) return;
@@ -2017,14 +2084,14 @@ $('#screens').addEventListener('click', (e) => {
 $('#pLayout').addEventListener('click', () => { cfg.layout1 = !cfg.layout1; saveCfg(); applyCfg(); });
 $('#cTurbo').addEventListener('click', () => { cfg.turbo = !cfg.turbo; saveCfg(); applyCfg(); });
 $('#pFocus').addEventListener('click', cycleFocus);
-$('#mPause').addEventListener('click', () => { if (loaded) { paused = false; updatePauseBtn(); if (homeOpen) showHome(false); } closeMenu(); });
+$('#mPause').addEventListener('click', () => { if (loaded) { paused = false; updatePauseBtn(); deskBar(); if (homeOpen) showHome(false); } closeMenu(); });
 $('#mReset').addEventListener('click', () => { if (!loaded) return; closeMenu(); restartCurrent('Neu gestartet', {cold: true}); });
 document.querySelectorAll('[data-render]').forEach((b) => b.addEventListener('click', () => { cfg.render = b.dataset.render; saveCfg(); applyCfg(); }));
 document.querySelectorAll('[data-tempo]').forEach((b) => b.addEventListener('click', () => { const v = +b.dataset.tempo; cfg.turbo = v > 0; if (v) cfg.turboSpeed = v; saveCfg(); applyCfg(); }));
 document.querySelectorAll('[data-lay]').forEach((b) => b.addEventListener('click', () => { cfg.layout1 = b.dataset.lay === '1'; saveCfg(); applyCfg(); }));
 document.querySelectorAll('[data-focus]').forEach((b) => b.addEventListener('click', () => { cfg.focus = b.dataset.focus; saveCfg(); applyCfg(); }));
 document.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', () => {
-  const o = b.dataset.opt; cfg[o] = !cfg[o]; saveCfg(); applyCfg();
+  const o = b.dataset.opt, ok = optKey(o); cfg[ok] = !cfg[ok]; saveCfg(); applyCfg();
   if (o === 'sound') { if (cfg.sound) unlockAudio(); else { audioType('ambient'); if (audioCtx) audioCtx.suspend().catch(() => {}); $('#sndTxt').textContent = ''; } }
 }));
 $('#openBtn').addEventListener('click', () => { unlockAudio(); $('#romIn').click(); });
@@ -2044,6 +2111,8 @@ function closeDlg() {
   if (dlgOpen) $('#' + dlgOpen).classList.add('hid');
   dlgOpen = null; menuOpen = false; acc = 0; last = performance.now();
   if (was === 'edl') edClose();
+  if (was === 'kbDlg') { kbCap = ''; document.querySelectorAll('[data-kb].on').forEach((b) => b.classList.remove('on')); }
+  if (was === 'syDlg' && syRes) { const r = syRes; syRes = null; r(''); }
   wakePill();
 }
 document.querySelectorAll('.dlg').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) closeDlg(); }));
@@ -2405,7 +2474,7 @@ async function refreshLast() {
     b.textContent = gameTitle(m); sm.textContent = [m.sys === 'gba' ? 'GBA' : '', m.played ? fmtDay(m.played) : '', fmtPlay(times.get(m.id)) || fmtSize(m.size)].filter(Boolean).join(' · ');
     tx.append(b, sm); open.append(tile, tx);
     const pic = shots.get(m.id);
-    if (pic && pic.startsWith('data:image/png')) { const im = document.createElement('img'); im.className = 'gsh'; im.alt = ''; im.src = pic; open.append(im); }
+    if (pic && pic.startsWith('data:image/png')) { const im = document.createElement('img'); im.className = 'gsh'; im.alt = ''; im.src = pic; open.append(im); open.classList.add('has'); }
     open.addEventListener('click', () => { if ($('#home').classList.contains('busy') && ready) return; unlockAudio(); loadGameById(m.id); });
     const more = document.createElement('button'); more.type = 'button'; more.className = 'gmm';
     more.setAttribute('aria-label', 'Mehr zu ' + gameTitle(m)); more.setAttribute('aria-expanded', 'false');
@@ -2413,7 +2482,7 @@ async function refreshLast() {
     const del = document.createElement('button'); del.type = 'button'; del.className = 'gact hid'; del.textContent = 'Aus der Bibliothek entfernen (' + fmtSize(m.size) + ')';
     more.addEventListener('click', () => { const h = del.classList.toggle('hid'); more.setAttribute('aria-expanded', String(!h)); });
     del.addEventListener('click', () => removeGame(m));
-    row.append(open, more); frag.append(row, del);
+    const wrap = document.createElement('div'); row.append(open, more); wrap.append(row, del); frag.append(wrap);
   }
   box.replaceChildren(frag);
   const info = $('#libInfo');
@@ -2838,7 +2907,7 @@ $('#chtIn').addEventListener('change', async (e) => {
 });
 
 // ---------- updates ----------
-const APP_VER = 'ds-emulator-v19';
+const APP_VER = 'ds-emulator-v20';
 let updWorker = null, updClicked = false;
 function showUpdate(w) {
   updWorker = w;
@@ -2863,11 +2932,11 @@ $('#updNow').addEventListener('click', async () => {
 
 // ---------- Datei übergeben: Claude-Download, Teilen-Menü (iPhone) oder normaler Download ----------
 const FREE = true, SHARE = true; // wird in der Offline- und der iPhone-Fassung umgestellt
-async function offerFile(filename, blob) {
+async function offerFile(filename, blob, type = 'application/zip') {
   if (downloads) { await downloads.save({filename, data: new Uint8Array(await blob.arrayBuffer())}); return true; }
-  const file = SHARE && typeof File === 'function' ? new File([blob], filename, {type: 'application/zip'}) : null;
+  const file = SHARE && !desk && typeof File === 'function' ? new File([blob], filename, {type}) : null; // am Mac direkt in „Downloads“
   if (file && navigator.canShare && navigator.canShare({files: [file]})) {
-    try { await navigator.share({files: [file], title: filename.replace(/\.zip$/, '')}); return true; }
+    try { await navigator.share({files: [file], title: filename.replace(/\.(zip|png)$/, '')}); return true; }
     catch (e) { if (e && e.name === 'AbortError') return false; if (e && e.name === 'NotAllowedError') return 'again'; throw e; }
   }
   const a = document.createElement('a');
@@ -3085,8 +3154,9 @@ function dbxMark(id, delay = document.hidden ? 0 : 2500) {
   dbxQ.add(id); dbxVer.set(id, (dbxVer.get(id) || 0) + 1); dbxKeep(); dbxLater(delay);
 }
 function dbxLater(ms) { clearTimeout(dbxTimer); dbxTimer = setTimeout(dbxRun, ms); }
-async function dbxRun() {
-  if (!dbxOn() || dbxBusy) return;
+const dbxRun = () => dbxSeq(dbxRun0);
+async function dbxRun0() {
+  if (!dbxOn()) return;
   if (dbx.err === 'auth' || dbx.err === 'scope') { dbxShow(); return; }
   const ids = [...dbxQ]; if (!ids.length) { dbxShow(); return; }
   const gen = dbxGen; dbxBusy = true; dbxShow(); let next = 0;
@@ -3105,6 +3175,7 @@ async function dbxRun() {
     if (dbx.err !== 'auth' && dbx.err !== 'scope') { next = Math.max(e.wait || 0, dbxWait); dbxWait = Math.min(dbxWait * 2, 600000); }
   } finally { dbxBusy = false; if (gen === dbxGen) dbxKeep(); dbxShow(); }
   if (next) dbxLater(next);
+  if (dbxHeld) { const id = dbxHeld; dbxHeld = ''; if (loaded && gameID === id) setTimeout(() => dbxDecide(id), 0); }
 }
 async function dbxTitle(id) {
   const m = await idbGet('roms', 'meta:' + id);
@@ -3128,7 +3199,7 @@ async function dbxPush(id) {
     st = {file: f ? old.file : '', rev: f ? f.rev : '', hash: ''};
     if (f) {
       if (has && sameBytes(await dbxCall('content', 'files/download', {path: old.file}), s)) st.hash = hash;
-      else { await idbPut('saves', 'dbx:' + id, Object.assign(st, {hold: true})); return false; } // nie ungefragt überschreiben
+      else { await idbPut('saves', 'dbx:' + id, Object.assign(st, {hold: true})); dbxHeld = id; return false; } // nie ungefragt überschreiben
     }
   }
   if (!has && !cheats.length) return false;
@@ -3138,11 +3209,11 @@ async function dbxPush(id) {
       try { r = await dbxPut(st.file, s, {'.tag': 'update', update: st.rev}, savt); }
       catch (e) {
         if (e.kind !== 'conflict') throw e;
-        // Ein anderes Gerät war schneller: dessen Stand als Kopie behalten, dann den hiesigen ablegen
-        const d = new Date(), p2 = (n) => String(n).padStart(2, '0'), stamp = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + '.' + p2(d.getMinutes());
-        if (await orNull(dbxCall('api', 'files/get_metadata', {path: st.file}))) {
-          await dbxCall('api', 'files/copy_v2', {from_path: st.file, to_path: st.file.replace(/(\.\w+)$/, ' (anderes Gerät ' + stamp + ')$1'), autorename: true});
-          toast('In Dropbox lag ein anderer Stand von „' + title + '“. Er bleibt dort als Kopie erhalten.', 5000);
+        // Ein anderes Gerät war schneller: fragen. Ist schon entschieden, bleibt dessen Stand als Kopie liegen.
+        const cur = await orNull(dbxCall('api', 'files/get_metadata', {path: st.file}));
+        if (cur && st.skip !== cur.rev) { await idbPut('saves', 'dbx:' + id, Object.assign(st, {hold: true})); dbxHeld = id; return false; }
+        if (cur) {
+          await dbxCall('api', 'files/copy_v2', {from_path: st.file, to_path: dbxCopyName(st.file, 'anderes Gerät'), autorename: true});
         }
         r = await dbxPut(st.file, s, 'overwrite', savt);
       }
@@ -3181,7 +3252,7 @@ async function dbxFetch() { // Inhalt von Dropbox so aufbereiten wie eine Sicher
   return {read, info, dropbox: true, newer: await bakNewer(read, info)};
 }
 async function dbxAfterRestore(b) {
-  dbx.more = 0; dbxKeep(); // Stand der Dinge merken, damit danach ohne Rückfrage weiter gesichert wird
+  dbxKeep(); // Stand der Dinge merken, damit danach ohne Rückfrage weiter gesichert wird
   for (const g of b.info.games) if (g.sav) { await idbPut('saves', 'dbx:' + g.id, {file: g.sav, rev: g.rev, hash: dbxHash(await b.read(g.sav))}); dbxMark(g.id, 1500); }
 }
 async function dbxMarkAll() {
@@ -3194,19 +3265,18 @@ async function dbxShow() {
   const on = dbxOn(), n = dbxQ.size, bad = dbx.err === 'auth' || dbx.err === 'scope';
   $('#dbxBox').classList.toggle('hid', !FREE); if (!FREE) return;
   const hold = on ? (await idbPairs('saves', 'dbx:').catch(() => [])).filter((x) => x[1].hold).length : 0;
-  $('#dbxTxt').textContent = !on ? 'Nach jedem Speichern im Spiel landet der Spielstand von selbst in deiner Dropbox. Speicherpunkte sind nicht dabei.' :
+  $('#dbxTxt').textContent = !on ? 'Spielstände werden von selbst in deiner Dropbox gesichert und zwischen deinen Geräten abgeglichen. Speicherpunkte sind nicht dabei.' :
     dbx.err === 'auth' ? 'Dropbox lässt die App nicht mehr hinein. Bitte verbinde sie neu.' :
     dbx.err === 'scope' ? 'In Dropbox fehlt das Recht ' + (dbx.msg || 'zum Schreiben') + '. Hake es unter „Permissions“ an, tippe unten auf „Submit“ und verbinde neu.' :
     dbxBusy ? 'Wird gesichert …' :
-    hold ? 'Für ' + cnt(hold, 'Spiel', 'Spiele') + ' liegt in Dropbox schon ein anderer Stand. Tippe auf „Zurückholen“ und entscheide, welcher bleibt.' :
+    hold ? cnt(hold, 'Spiel wurde', 'Spiele wurden') + ' auf zwei Geräten weitergespielt. Beim nächsten Start fragt die App, welcher Spielstand gelten soll.' :
     dbx.err === 'full' ? 'Deine Dropbox ist voll. ' + cnt(n, 'Spielstand wartet', 'Spielstände warten') + '.' :
     n && dbx.err === 'net' ? cnt(n, 'Spielstand wartet', 'Spielstände warten') + ' auf Internet und ' + (n === 1 ? 'wird' : 'werden') + ' dann von selbst gesichert.' :
     n && dbx.err ? 'Dropbox meldet einen Fehler: ' + dbx.msg + '. Die App versucht es weiter.' :
-    dbx.more ? 'In Dropbox ' + (dbx.more === 1 ? 'liegt schon 1 Spielstand' : 'liegen schon ' + dbx.more + ' Spielstände') + '. Mit „Zurückholen“ ' + (dbx.more === 1 ? 'kommt er' : 'kommen sie') + ' auf dieses Gerät.' :
     dbx.at ? 'Verbunden' + (dbx.name ? ' als ' + dbx.name : '') + '. Zuletzt gesichert: ' + dbxTime(dbx.at) + '.' : 'Verbunden' + (dbx.name ? ' als ' + dbx.name : '') + '. Sobald du im Spiel speicherst, geht es los.';
   $('#dbxSet').classList.toggle('hid', on && !bad); $('#dbxSet').textContent = bad ? 'Neu verbinden' : 'Einrichten';
   $('#dbxBtns').classList.toggle('hid', !on || bad || (!!bakIn && !!bakIn.dropbox)); $('#dbxOff').classList.toggle('hid', !on);
-  $('#dbxInfo').textContent = !on ? '' : bad ? 'Dropbox: bitte neu verbinden' : hold ? 'Dropbox: Entscheidung nötig (Einstellungen → Spielstand)' : n ? 'Dropbox: ' + cnt(n, 'Spielstand wartet', 'Spielstände warten') : dbx.at ? 'Dropbox: gesichert ' + dbxTime(dbx.at) : 'Dropbox: verbunden';
+  $('#dbxInfo').textContent = !on ? '' : bad ? 'Dropbox: bitte neu verbinden' : hold ? 'Dropbox: ' + cnt(hold, 'Spiel hat', 'Spiele haben') + ' zwei Spielstände. Die App fragt beim Start.' : n ? 'Dropbox: ' + cnt(n, 'Spielstand wartet', 'Spielstände warten') : dbx.at ? 'Dropbox: gesichert ' + dbxTime(dbx.at) : 'Dropbox: verbunden';
 }
 // ---- Einrichten
 async function dbxStep() { // Anmelde-Adresse vorbereiten; der Prüfwert bleibt gespeichert, falls iOS die App zwischendurch neu lädt
@@ -3234,7 +3304,7 @@ $('#dbxGo').addEventListener('click', async (e) => {
     const me = await dbxCall('api', 'users/get_current_account', null).catch(() => null);
     if (me && me.name) { dbx.name = String(me.name.display_name || '').slice(0, 40); dbxKeep(); }
     if (loaded) await persistSave(true);
-    if (!(await dbxMarkAll())) dbx.more = (await dbxList('/Daten').catch(() => [])).length;
+    await dbxMarkAll(); dbxPull();
     openMenu(); showTab('stand'); dbxView();
     toast('Mit Dropbox verbunden', 1500);
   } catch (er) {
@@ -3247,15 +3317,16 @@ function dbxView() { const pn = $('[data-pane=stand]'); pn.scrollTop += $('#dbxB
 $('#dbxNow').addEventListener('click', async () => {
   if (dbxBusy) return;
   if (loaded) await persistSave(true);
-  dbx.err = ''; dbxWait = 5000;
-  if (!(await dbxMarkAll())) { toast('Es gibt noch keine Spielstände zum Sichern.', 3000); return; }
-  clearTimeout(dbxTimer); await dbxRun(); if (!dbx.err && !dbxQ.size) toast('In Dropbox gesichert');
+  dbx.err = ''; dbxWait = 5000; dbxNo.clear();
+  await dbxPull();
+  if (!(await dbxMarkAll())) { toast('Es gibt noch keine Spielstände.', 3000); return; }
+  clearTimeout(dbxTimer); await dbxRun(); if (!dbx.err && !dbxQ.size) toast('Alles abgeglichen');
 });
 $('#dbxGet').addEventListener('click', async (e) => {
   const btn = e.currentTarget; if (btn.disabled) return; btn.disabled = true; btn.textContent = 'Lade …';
   try {
     if (loaded) await persistSave(true);
-    const b = await dbxFetch();
+    const b = await dbxSeq(dbxFetch);
     if (!b.info.games.length) toast('In Dropbox liegt noch kein Spielstand.', 3500); else { bakAsk(b); dbxView(); }
   } catch (er) {
     if (er.kind === 'auth' || er.kind === 'scope') { dbx.err = er.kind; dbx.msg = er.scope || ''; dbxKeep(); dbxShow(); }
@@ -3270,11 +3341,12 @@ $('#dbxOff').addEventListener('click', async (e) => {
   dbxCall('api', 'auth/token/revoke', null).catch(() => {});
   const key = dbx.key; dbx = {key}; dbxQ.clear(); dbxKeep();
   for (const [id] of await idbPairs('saves', 'dbx:')) await idbDel('saves', 'dbx:' + id);
+  await idbDel('saves', 'dbxs'); dbxSeen = 0;
   bakAsk(null); dbxShow(); toast('Verbindung getrennt. Deine Dateien in Dropbox bleiben erhalten.', 4000);
 });
 addEventListener('online', () => { if (dbxQ.size) { dbxWait = 5000; dbxLater(800); } });
 document.addEventListener('visibilitychange', () => { if (dbxQ.size) dbxLater(document.hidden ? 0 : 1500); });
-setTimeout(() => { dbxShow(); if (dbxOn() && dbxQ.size) dbxRun(); }, 3000);
+setTimeout(() => { dbxShow(); dbxPull(); }, 600);
 
 // ---------- controller ----------
 // Eingänge heißen b<Nr> (Taste) und a<Nr>+ / a<Nr>- (Stick-Richtung). Die Belegung ordnet jedem Eingang eine Funktion zu
@@ -3444,6 +3516,275 @@ async function wlCheck() {
 }
 setInterval(wlCheck, 1000);
 
+// ---- Abgleich zwischen Geräten
+// Vor dem Spielen wird geschaut, ob in Dropbox ein neuerer Stand liegt. Hat nur ein Gerät weitergespielt, geht es von selbst;
+// haben beide weitergespielt, wird gefragt. Der nicht gewählte Stand bleibt in Dropbox als Kopie liegen.
+let dbxSeen = 0, dbxPulling = null, dbxHeld = '', dbxAsking = false, dbxChain = Promise.resolve();
+const dbxNo = new Map(); // Rückfrage weggetippt: für denselben Stand nicht ständig wieder fragen
+try { dbxSeen = +sessionStorage.getItem('dsemu-dbs') || 0; } catch (e) {}
+const dbxSeq = (fn) => (dbxChain = dbxChain.catch(() => {}).then(fn)); // Hoch- und Herunterladen nie gleichzeitig
+const dbxStamp = () => { const d = new Date(), p = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + '.' + p(d.getMinutes()); };
+const dbxCopyName = (file, who) => file.replace(/(\.\w+)$/, ' (' + who + ' ' + dbxStamp() + ')$1');
+const isRunning = (id) => (loaded && gameID === id) || dbxStart === id;
+const fTime = (f, g) => Date.parse(f && f.client_modified) || (g && +g.savt) || 0;
+async function dbxRemote() { // Übersicht aus Dropbox; die kleinen Zusatzdateien werden nur geladen, wenn sie sich geändert haben
+  const files = new Map((await dbxList('/Spielstände')).map((f) => [(f.path_lower || f.path_display).toLowerCase(), f]));
+  const old = (await idbGet('saves', 'dbxs')) || {}, now = {}, out = []; let ch = false;
+  for (const d of await dbxList('/Daten')) {
+    const p = d.path_lower || d.path_display; let g = old[p] && old[p].rev === d.rev ? old[p].g : null;
+    if (!g) { ch = true; try { g = JSON.parse(new TextDecoder().decode(await dbxCall('content', 'files/download', {path: p}))); } catch (e) { if (e.kind) throw e; continue; } }
+    now[p] = {rev: d.rev, g};
+    if (g.app !== 'ds-emulator-dropbox' || g.v !== 1 || typeof g.id !== 'string') continue;
+    out.push({g, f: files.get(String(g.file || '').toLowerCase()) || null});
+  }
+  if (ch || Object.keys(old).length !== Object.keys(now).length) await idbPut('saves', 'dbxs', now);
+  return out;
+}
+// Einen Stand aus Dropbox auf dieses Gerät übernehmen. Was hier zuletzt lief, bleibt als Speicherpunkt „Vor dem Laden“ erhalten.
+async function dbxTake(id, data, f, g) {
+  const m = await idbGet('saves', 'snapm:' + id + ':auto'), z = m && await idbGet('saves', 'snap:' + id + ':auto');
+  if (z) {
+    const sh = await idbGet('roms', 'shot:' + id);
+    if (await idbPut('saves', 'snap:' + id + ':undo', z)) await idbPut('saves', 'snapm:' + id + ':undo', Object.assign({}, m, {slot: 'undo', img: sh ? sh.img : ''}));
+  }
+  await snapDrop('auto', id);
+  if (!(await idbPut('saves', 'sav:' + id, data.slice()))) throw new Error('kein Platz auf dem Gerät');
+  await idbPut('saves', 'savt:' + id, fTime(f, g) || Date.now());
+  await idbPut('saves', 'dbx:' + id, {file: f.path_display, rev: f.rev, hash: dbxHash(data)});
+  await dbxExtras(id, g);
+}
+async function dbxExtras(id, g) { // Cheats ergänzen, längere Spielzeit übernehmen
+  const own = (await idbGet('saves', 'cht:' + id)) || [], has = new Set(own.map((x) => x.code)), add = (Array.isArray(g.cheats) ? g.cheats : []).filter((x) => x && typeof x.name === 'string' && typeof x.code === 'string' && !has.has(x.code));
+  if (add.length) { await idbPut('saves', 'cht:' + id, own.concat(add)); if (loaded && gameID === id) await loadCheats(); }
+  if (g.time > ((await idbGet('saves', 'time:' + id)) || 0)) { await idbPut('saves', 'time:' + id, +g.time); if (loaded && gameID === id) playSec = playKept = +g.time; }
+}
+function dbxPull() {
+  if (!dbxOn() || dbx.err === 'auth' || dbx.err === 'scope') return Promise.resolve();
+  if (dbxPulling) return dbxPulling;
+  const gen = dbxGen;
+  return dbxPulling = dbxSeq(async () => {
+    if (!dbxOn() || gen !== dbxGen) return;
+    const got = []; let ask = '';
+    dbxBusy = true;
+    try {
+      if (loaded) await persistSave(true);
+      for (const {g, f} of await dbxRemote()) {
+        if (gen !== dbxGen) return;
+        const id = g.id, st = await idbGet('saves', 'dbx:' + id);
+        if (!f) { if (!st) await dbxExtras(id, g); continue; }
+        if (st && !st.hold && (st.rev === f.rev || st.skip === f.rev)) continue;
+        const s = await idbGet('saves', 'sav:' + id), has = !!s && s.length >= 64 && !dbxBlank(s, id), hash = has ? dbxHash(s) : '';
+        const data = await dbxCall('content', 'files/download', {path: f.path_lower || f.path_display}); if (data.length < 64) continue;
+        if (has && sameBytes(data, s)) { await idbPut('saves', 'dbx:' + id, {file: f.path_display, rev: f.rev, hash}); await dbxExtras(id, g); continue; }
+        const am = has && cfg.resume && await idbGet('saves', 'snapm:' + id + ':auto');
+        const both = has && (!st || !!st.hold || st.hash !== hash || (am && am.at > fTime(f, g))); // hier wurde auch weitergespielt
+        if (both || isRunning(id)) { await idbPut('saves', 'dbx:' + id, Object.assign({file: f.path_display, rev: '', hash: ''}, st, {hold: true})); if (loaded && gameID === id && dbxNo.get(id) !== f.rev) ask = id; continue; }
+        await dbxTake(id, data, f, g); got.push(g.title || id);
+      }
+      dbxSeen = Date.now(); try { sessionStorage.setItem('dsemu-dbs', dbxSeen); } catch (e) {}
+      if (dbx.err) { dbx.err = ''; dbxKeep(); }
+    } catch (e) {
+      if (gen !== dbxGen) return;
+      console.info('Dropbox', e.kind || '', e.message);
+      if (e.kind === 'auth' || e.kind === 'scope') { dbx.err = e.kind; dbx.msg = e.scope || ''; dbxKeep(); }
+    } finally { dbxBusy = false; dbxShow(); }
+    if (got.length) { toast(got.length === 1 ? 'Neuerer Spielstand für „' + got[0] + '“ geholt' : got.length + ' neuere Spielstände geholt', 3200); if (homeOpen) refreshLast(); }
+    if (dbxQ.size) dbxLater(300);
+    if (ask) setTimeout(() => dbxDecide(ask), 0);
+  }).finally(() => { dbxPulling = null; });
+}
+// Vor dem Start eines Spiels: kurz nachsehen, aber nie länger als sechs Sekunden aufhalten
+async function dbxBefore(id) {
+  if (!dbxOn() || navigator.onLine === false || dbx.err === 'auth' || dbx.err === 'scope') return;
+  try {
+    if (Date.now() - dbxSeen > 15000) { setStat('Suche neueren Spielstand …'); if (homeOpen) setBusy('Suche neueren Spielstand …'); await Promise.race([dbxPull(), new Promise((r) => setTimeout(r, 6000))]); }
+    const st = await idbGet('saves', 'dbx:' + id); if (st && st.hold) await dbxDecide(id);
+  } catch (e) { console.info('Dropbox', e.message); }
+}
+let syRes = null;
+function syDone(v) { const r = syRes; syRes = null; if (dlgOpen === 'syDlg') closeDlg(); if (r) r(v); }
+$('#syHere').addEventListener('click', () => syDone('hier'));
+$('#syThere').addEventListener('click', () => syDone('dort'));
+async function dbxDecide(id) {
+  if (dbxAsking) return; dbxAsking = true;
+  try {
+    const r = await dbxSeq(async () => {
+      const x = (await dbxRemote()).find((o) => o.g.id === id), st = await idbGet('saves', 'dbx:' + id), s = await idbGet('saves', 'sav:' + id);
+      if (!x || !x.f) { if (st) await idbDel('saves', 'dbx:' + id); return null; }
+      const data = await dbxCall('content', 'files/download', {path: x.f.path_lower || x.f.path_display}), has = !!s && s.length >= 64 && !dbxBlank(s, id);
+      if (has && sameBytes(data, s)) { await idbPut('saves', 'dbx:' + id, {file: x.f.path_display, rev: x.f.rev, hash: dbxHash(s)}); return null; }
+      if (!has && !isRunning(id)) { await dbxTake(id, data, x.f, x.g); return null; }
+      return {x, st, s, has, data};
+    });
+    if (!r) { dbxShow(); return; }
+    const {x, st, data} = r, run = loaded && gameID === id, savt = (await idbGet('saves', 'savt:' + id)) || 0, only = !r.has || (st && st.rev && st.hash === dbxHash(r.s)), am = await idbGet('saves', 'snapm:' + id + ':auto');
+    const tH = !r.has ? 0 : Math.max(savt, !run && cfg.resume && am ? am.at : 0), tD = fTime(x.f, x.g), when = (t) => t ? dbxTime(t) : 'Zeit unbekannt';
+    $('#syTtl').textContent = only ? 'Neuerer Spielstand' : 'Zwei Spielstände'; $('#syTxt').textContent = !r.has ? '„' + (x.g.title || 'Dieses Spiel') + '“ hast du schon auf einem anderen Gerät gespielt. Womit möchtest du weitermachen?' : only ? '„' + (x.g.title || 'Dieses Spiel') + '“ wurde auf einem anderen Gerät weitergespielt. Womit möchtest du weitermachen?' : '„' + (x.g.title || 'Dieses Spiel') + '“ wurde auf zwei Geräten weitergespielt. Welcher Spielstand soll gelten?';
+    $('#syHereT').textContent = r.has ? when(tH) : 'Noch nicht im Spiel gespeichert'; $('#syThereT').textContent = when(tD);
+    $('#syHere').classList.toggle('pri', tH > tD); $('#syThere').classList.toggle('pri', tH <= tD);
+    if (dlgOpen) closeDlg();
+    const v = await new Promise((res) => { syRes = res; openDlg('syDlg'); $(tH > tD ? '#syHere' : '#syThere').focus({preventScroll: true}); });
+    if (!v) { dbxNo.set(id, x.f.rev); return; } // geschlossen: später noch einmal fragen, bis dahin bleibt alles, wie es ist
+    if (v === 'hier') {
+      if (only) { await idbPut('saves', 'dbx:' + id, Object.assign({}, st, {hold: false, skip: x.f.rev})); }
+      else {
+        await dbxSeq(async () => { await dbxCall('api', 'files/copy_v2', {from_path: x.f.path_display, to_path: dbxCopyName(x.f.path_display, 'anderes Gerät'), autorename: true}); await idbPut('saves', 'dbx:' + id, {file: x.f.path_display, rev: x.f.rev, hash: ''}); });
+        dbxMark(id, 0);
+      }
+    } else {
+      if (run && cfg.resume) await autoSnap(true); // der laufende Stand wird zum Speicherpunkt „Vor dem Laden“
+      await dbxSeq(async () => {
+        const s = await idbGet('saves', 'sav:' + id);
+        if (s && s.length >= 64 && !only && !dbxBlank(s, id)) await dbxCall('content', 'files/upload', {path: dbxCopyName(x.f.path_display, 'nicht gewählt'), mode: 'add', autorename: true, mute: true}, s);
+        await dbxTake(id, data, x.f, x.g);
+      });
+      dbxQ.delete(id); dbxKeep();
+      if (run) await restartCurrent('Spielstand vom anderen Gerät geladen', {cold: true, keep: true});
+    }
+  } catch (e) { console.info('Dropbox', e.message); toast(e.kind === 'net' ? 'Keine Verbindung zu Dropbox. Die App fragt später noch einmal.' : 'Abgleich nicht möglich: ' + (e.message || e), 3500); }
+  finally { dbxAsking = false; dbxShow(); }
+}
+const dbxWake = () => { if (dbxOn() && !document.hidden && !starting && Date.now() - dbxSeen > 15000) dbxPull(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(dbxWake, 400); });
+addEventListener('focus', () => setTimeout(dbxWake, 400));
+addEventListener('online', () => setTimeout(dbxWake, 1000));
+setInterval(() => { if (homeOpen || menuOpen || paused) dbxWake(); }, 60000);
+
+// ---------- keyboard ----------
+// Belegt wird nach der Position der Taste (code); angezeigt wird der Buchstabe der jeweiligen Tastatur.
+const KB_DEF = {ArrowRight: 'right', ArrowLeft: 'left', ArrowDown: 'down', ArrowUp: 'up', KeyX: 'a', KeyZ: 'b', KeyY: 'b', KeyS: 'x', KeyA: 'y', KeyQ: 'l', KeyW: 'r', Enter: 'start', NumpadEnter: 'start', ShiftLeft: 'select', ShiftRight: 'select', Backspace: 'select', KeyM: 'mic',
+  Space: 'turbo', KeyT: 'tempo', KeyP: 'pause', KeyF: 'focus', KeyK: 'snap', KeyL: 'snapl', KeyC: 'shot', KeyV: 'full'};
+const KB_ACT = [['Tasten', [['a', 'A'], ['b', 'B'], ['x', 'X'], ['y', 'Y'], ['l', 'L'], ['r', 'R'], ['start', 'Start'], ['select', 'Select'], ['up', 'Hoch'], ['down', 'Runter'], ['left', 'Links'], ['right', 'Rechts']]],
+  ['Kurzbefehle', [['snap', 'Speicherpunkt setzen'], ['snapl', 'Letzten Speicherpunkt laden'], ['shot', 'Screenshot sichern'], ['tempo', 'Tempo wechseln'], ['turbo', 'Turbo, solange gedrückt'], ['pause', 'Pause'], ['focus', 'Bildschirme wechseln'], ['full', 'Vollbild'], ['mic', 'Ins Mikrofon pusten']]]];
+if (!cfg.kb || typeof cfg.kb !== 'object') cfg.kb = null;
+const kbMap = () => cfg.kb || KB_DEF;
+let kbCap = '', kbLay = {};
+try { kbLay = JSON.parse(localStorage.getItem('dsemu-kl')) || {}; } catch (e) {}
+const KB_FR = {KeyQ: 'A', KeyA: 'Q', KeyW: 'Z', KeyZ: 'W', KeyM: ',', Semicolon: 'M'}, KB_DE = {KeyY: 'Z', KeyZ: 'Y'};
+function kbLearn(e) { // den Buchstaben jeder gedrückten Taste merken; Safari verrät die Tastatur sonst nicht
+  if (!e.key || e.key.length !== 1 || !/^(Key|Digit|Semicolon|Comma|Period|Slash|Quote|Bracket|Minus|Equal|Backquote|Backslash|Intl)/.test(e.code) || /^Digit/.test(e.code) || e.altKey) return;
+  const c = e.key.toUpperCase(); if (kbLay[e.code] === c) return;
+  kbLay[e.code] = c; try { localStorage.setItem('dsemu-kl', JSON.stringify(kbLay)); } catch (er) {}
+  kbShow();
+}
+try { if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.getLayoutMap().then((m) => { for (const [k, v] of m) if (!/^Digit/.test(k)) kbLay[k] = v.toUpperCase(); kbShow(); }).catch(() => {}); } catch (e) {}
+function kbGuess(c) {
+  const k = kbLay, fr = k.KeyQ === 'A' || k.KeyW === 'Z' || k.KeyA === 'Q' || k.Semicolon === 'M', de = !fr && (k.KeyY === 'Z' || k.KeyZ === 'Y'), us = k.KeyY === 'Y' && k.KeyZ === 'Z' || k.KeyQ === 'Q' && k.KeyY === 'Y';
+  const lang = (navigator.language || '').slice(0, 2);
+  const m = fr ? KB_FR : de ? KB_DE : us || k.KeyQ === 'Q' && lang === 'fr' ? {} : lang === 'fr' ? KB_FR : lang === 'de' ? KB_DE : {};
+  return m[c];
+}
+const KB_TXT = {ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Space: 'Leertaste', Enter: 'Enter', NumpadEnter: 'Enter', ShiftLeft: 'Shift', ShiftRight: 'Shift', Backspace: 'Löschtaste', Tab: 'Tab', CapsLock: 'Feststelltaste', AltLeft: 'Option', AltRight: 'Option', ControlLeft: 'Ctrl', ControlRight: 'Ctrl', Semicolon: ';', Comma: ',', Period: '.', Slash: '/', Quote: "'", BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Backquote: '`', Backslash: '\\', IntlBackslash: '<'};
+const kbLabel = (c) => kbLay[c] || kbGuess(c) || KB_TXT[c] || c.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'Num ');
+const kbKeys = (a) => [...new Set(Object.keys(kbMap()).filter((c) => kbMap()[c] === a).map(kbLabel))];
+function kbAssign(act, code) {
+  const map = Object.assign({}, kbMap()), old = Object.keys(map).filter((k) => map[k] === act), was = map[code];
+  for (const k of old) delete map[k];
+  if (code) { map[code] = act; if (was && was !== act && old.length && !Object.values(map).includes(was)) map[old[0]] = was; } // verdrängte Funktion bekommt die alte Taste
+  cfg.kb = map; saveCfg(); kbCap = ''; kbShow();
+}
+function kbShow() {
+  if (!$('#kbList').children.length) return;
+  document.querySelectorAll('[data-kb]').forEach((b) => {
+    const a = b.dataset.kb, k = kbKeys(a);
+    b.querySelector('.rv').textContent = kbCap === a ? 'Taste drücken …' : k.length ? k.slice(0, 3).join(', ') : 'Nicht belegt';
+    b.setAttribute('aria-pressed', String(kbCap === a));
+  });
+  $('#kbBar').classList.toggle('hid', !kbCap);
+  if (kbCap) $('#kbBarT').textContent = 'Drücke jetzt die Taste für „' + KB_ACT.flatMap((g) => g[1]).find((x) => x[0] === kbCap)[1] + '“.';
+  $('#kbRst').disabled = !cfg.kb;
+  const tip = (s, t, a) => { const k = kbKeys(a)[0]; $(s).title = t + (k ? ' (' + k + ')' : ''); };
+  $('#menuBtn').title = 'Menü (Esc)'; tip('#dPause', 'Pause', 'pause'); tip('#dTurbo', 'Tempo wechseln', 'tempo'); tip('#dFocus', 'Bildschirme wechseln', 'focus'); tip('#dFull', 'Vollbild', 'full');
+}
+$('#kbList').innerHTML = KB_ACT.map(([g, l]) => '<h3>' + g + '</h3><div class="gpg" data-g="' + g + '">' + l.map(([a, n]) => '<button class="row" type="button" data-kb="' + a + '"><span>' + n + '</span><span class="rv"></span></button>').join('') + '</div>').join('');
+$('#kbList').addEventListener('click', (e) => { const b = e.target.closest('[data-kb]'); if (!b) return; kbCap = kbCap === b.dataset.kb ? '' : b.dataset.kb; b.blur(); kbShow(); });
+$('#mKb').addEventListener('click', () => { kbCap = ''; openDlg('kbDlg'); kbShow(); });
+$('#kbBack').addEventListener('click', () => { kbCap = ''; openMenu(); showTab('steuerung'); });
+$('#kbNo').addEventListener('click', () => { kbCap = ''; kbShow(); });
+$('#kbClr').addEventListener('click', () => kbAssign(kbCap, ''));
+$('#kbRst').addEventListener('click', () => { cfg.kb = null; saveCfg(); kbCap = ''; kbShow(); toast('Standardbelegung wiederhergestellt'); });
+// Kurzbefehle
+const TEMPI = [0, 2, 3, 4];
+function setTempo(v) { cfg.turbo = v > 0; if (v) cfg.turboSpeed = v; saveCfg(); applyCfg(); toast(v ? 'Tempo ' + v + '×' : 'Normales Tempo', 1100); }
+async function snapQuick() {
+  if (!loaded || gpMode === 'lid') return;
+  const m = (await idbAll('saves', 'snapm:' + gameID + ':')).filter((x) => x.game === gameID && /^t\d+$/.test(x.slot) && snapFits(x)).sort((a, b) => b.at - a.at)[0];
+  if (m) snapLoad(m.slot); else toast('Noch kein Speicherpunkt. Setze zuerst einen' + (kbKeys('snap')[0] ? ' (' + kbKeys('snap')[0] + ')' : '') + '.', 2600);
+}
+async function saveShot() {
+  if (!loaded || !FB[0] || (!downloads && !FREE)) return;
+  const list = gba ? [0] : (cfg.focus === 'both' ? [0, 1] : [(cfg.focus === 'top') === !cfg.swap ? 0 : 1]);
+  if (!gba && list.length > 1 && cfg.swap) list.reverse();
+  const row = root.classList.contains('side') && list.length > 1, n = 4, c = document.createElement('canvas'), x = c.getContext('2d');
+  c.width = SW * n * (row ? 2 : 1); c.height = SH * n * (row ? 1 : list.length); x.imageSmoothingEnabled = false;
+  list.forEach((i, k) => x.drawImage(frameCanvas(i), row ? k * SW * n : 0, row ? 0 : k * SH * n, SW * n, SH * n));
+  const d = new Date(), p = (v) => String(v).padStart(2, '0'), blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+  try { if (await offerFile(safeFile(gameName) + ' ' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + '.' + p(d.getMinutes()) + '.' + p(d.getSeconds()) + '.png', blob, 'image/png') === true) toast('Screenshot gesichert', 1500); }
+  catch (e) { if (!e || e.code !== 'declined') toast('Screenshot nicht möglich', 2500); }
+}
+function toggleFull() {
+  const d = document, el = d.documentElement;
+  try {
+    if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else if (el.requestFullscreen || el.webkitRequestFullscreen) { const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.catch) r.catch(() => toast('Vollbild ist hier nicht möglich.')); }
+    else toast('Vollbild ist hier nicht möglich.');
+  } catch (e) { toast('Vollbild ist hier nicht möglich.'); }
+}
+const KB_DO = {pause: () => togglePause(), focus: () => cycleFocus(), tempo: () => setTempo(TEMPI[(TEMPI.indexOf(cfg.turbo ? cfg.turboSpeed : 0) + 1) % 4]), snap: () => snapNew(), snapl: () => snapQuick(), shot: () => saveShot(), full: () => toggleFull()};
+function onKey(e) {
+  if (e.target.closest && e.target.closest('input, textarea')) return;
+  const down = e.type === 'keydown';
+  if (/^Meta/.test(e.code)) { keyMask = 0; holdTurbo = false; paint(); return; }
+  if (e.metaKey || (e.ctrlKey && !/^Control/.test(e.code))) return; // Tastenkürzel des Browsers in Ruhe lassen
+  if (down) kbLearn(e);
+  if (kbCap) {
+    if (down && !e.repeat) { if (e.code === 'Escape') { kbCap = ''; kbShow(); } else if (e.code) kbAssign(kbCap, e.code); }
+    e.preventDefault(); return;
+  }
+  if (e.code === 'Escape' && down) { if (dlgOpen) closeDlg(); else if (!homeOpen) openMenu(); else if (loaded) showHome(false); e.preventDefault(); return; }
+  if (menuOpen || homeOpen) {
+    if (dlgOpen === 'kbDlg') { const b = document.querySelector('[data-kb="' + kbMap()[e.code] + '"]'); if (b) b.classList.toggle('on', down); }
+    if (!down && BIT[kbMap()[e.code]]) { keyMask &= ~BIT[kbMap()[e.code]]; }
+    return;
+  }
+  const act = kbMap()[e.code]; if (!act) return;
+  const ae = document.activeElement;
+  if ((e.code === 'Enter' || e.code === 'Space') && !desk && ae && ae.tagName === 'BUTTON') return;
+  if (down) unlockAudio();
+  e.preventDefault();
+  if (act === 'turbo') { holdTurbo = down; return; }
+  if (KB_DO[act]) { if (down && !e.repeat && loaded) KB_DO[act](); return; }
+  if (!loaded) return;
+  if (lid) { if (down) setLid(false); return; }
+  keyMask = down ? keyMask | BIT[act] : keyMask & ~BIT[act];
+  paint();
+}
+addEventListener('keydown', onKey);
+addEventListener('keyup', onKey);
+
+// ---------- Mac und PC: Leiste, Mauszeiger ----------
+function setDesk(on) { if (desk === on) return; desk = on; applyCfg(); deskBar(); }
+deskMq.addEventListener && deskMq.addEventListener('change', () => setDesk(deskMq.matches && !touchSeen));
+let touchSeen = false, idleT = 0;
+document.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && !touchSeen) { touchSeen = true; setDesk(false); } }, true);
+function deskIdle() { root.classList.remove('idle'); clearTimeout(idleT); if (desk) idleT = setTimeout(() => { if (loaded && !paused && !menuOpen && !homeOpen) root.classList.add('idle'); }, 2500); }
+document.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') deskIdle(); }, {passive: true});
+const fsMq = matchMedia('(display-mode: fullscreen)');
+function deskBar() {
+  root.classList.toggle('fsc', desk && (fsMq.matches || !!(document.fullscreenElement || document.webkitFullscreenElement)));
+  $('#dPause').setAttribute('aria-label', paused ? 'Weiter' : 'Pause'); $('#dPause').innerHTML = $('#pPause').innerHTML;
+  $('#dTurbo').setAttribute('aria-pressed', String(!!cfg.turbo)); $('#dTurboN').textContent = cfg.turbo ? cfg.turboSpeed + '×' : '1×';
+  kbShow(); deskIdle();
+}
+['fullscreenchange', 'webkitfullscreenchange'].forEach((n) => document.addEventListener(n, () => { deskBar(); setTimeout(fit, 60); }));
+fsMq.addEventListener && fsMq.addEventListener('change', () => { deskBar(); setTimeout(fit, 60); });
+$('#dPause').addEventListener('click', () => togglePause());
+$('#dTurbo').addEventListener('click', () => KB_DO.tempo());
+$('#dFocus').addEventListener('click', () => cycleFocus());
+$('#dFull').addEventListener('click', toggleFull);
+$('.bar').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && desk && !dlgOpen) b.blur(); });
+document.querySelectorAll('[data-arr]').forEach((b) => b.addEventListener('click', () => { cfg.arr = b.dataset.arr; saveCfg(); applyCfg(); }));
+
 // export / import saves
 function safeFile(n) { return n.replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim() || 'Spielstand'; }
 $('#mExp').addEventListener('click', async () => {
@@ -3538,6 +3879,7 @@ try { navigator.storage && navigator.storage.persist && navigator.storage.persis
 const standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 if (iOS && !standalone) $('#a2hs').classList.remove('hid');
+else if (!standalone && /Macintosh/.test(navigator.userAgent) && /^Apple/.test(navigator.vendor)) { $('#a2hs').textContent = 'Tipp: In Safari auf Ablage und dann „Zum Dock hinzufügen“ klicken – dann läuft der Emulator als Mac-App, auch offline.'; $('#a2hs').classList.remove('hid'); }
 }
 </script>
 </body>
