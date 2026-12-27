@@ -2,7 +2,7 @@
 
 Web-App zum Spielen eigener `.nds`- und `.gba`-Dateien im Browser – auch offline als App auf dem Home-Bildschirm (iPhone: Safari → Teilen → „Zum Home-Bildschirm“).
 
-Es sind keine Spiele enthalten. Spiele und Spielstände bleiben auf dem Gerät und werden nirgends hochgeladen.
+Es sind keine Spiele enthalten. Spiele bleiben auf dem Gerät. Auch Spielstände bleiben dort, außer du verbindest die App unter „Einstellungen → Spielstand“ selbst mit deiner Dropbox: Dann legt sie Spielstände, Cheats und Spielzeit im eigenen App-Ordner deiner Dropbox ab. Die Zugangsdaten dafür liegen nur auf dem Gerät.
 
 ## Technik und Lizenz
 

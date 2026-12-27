@@ -225,6 +225,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
         <p>.nds, .gba oder .zip – dein Spiel bleibt auf deinem Gerät.</p>
         <p class="hid" id="a2hs">Tipp: In Safari auf Teilen und dann „Zum Home-Bildschirm“ tippen – dann läuft der Emulator als App, auch offline.</p>
     <p id="libInfo"></p>
+    <p id="dbxInfo"></p>
   </div>
 </section>
 
@@ -374,6 +375,15 @@ body:has(#sheet:not(.hid)) #toast{bottom:calc(84px + env(safe-area-inset-bottom)
 .gba.p1 .ce .ss{width:74px;height:32px;font-size:12px}
 .gba .shelf>button{width:132px}.gba .snc img{width:132px;height:88px}.gba #snapNew{height:88px}
 .g32 #hPic{aspect-ratio:3/2!important}
+.lnk{border:0;background:none;color:#b9bbcc;font-size:14px;min-height:36px;text-decoration:underline;text-underline-offset:3px;align-self:flex-start;padding:0 2px}
+.stp{margin:6px 0 0;padding:0;list-style:none;counter-reset:s}
+.stp li{position:relative;counter-increment:s;margin-top:18px;padding-left:42px}
+.stp li::before{content:counter(s);position:absolute;left:0;top:-3px;width:28px;height:28px;border-radius:50%;background:#383b4b;display:grid;place-items:center;font-weight:700;font-size:14px}
+.stp b{font-weight:700;font-size:16px}.stp i{font-style:normal;color:#fff}
+.stp a.row{margin-top:10px;justify-content:center;text-decoration:none;color:#fff}.stp a.off{opacity:.45;pointer-events:none}
+.stp button.row{margin-top:8px}
+#dbxErr{color:#ffb4a8;min-height:1.4em}
+#dbxInfo:empty{display:none}
 .row small:empty{display:none}
 .lic{white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;max-height:320px;overflow:auto;background:rgba(0,0,0,.25);border-radius:10px;padding:10px}
 summary{cursor:pointer;font-size:14px;padding:6px 0}
@@ -416,7 +426,12 @@ summary{cursor:pointer;font-size:14px;padding:6px 0}
     <h3>Spielstand im Spiel</h3>
     <div class="box sav" id="savBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.5l3 3 6-7"/></svg><div><b id="savInfo"></b><small>Speichere im Spiel wie gewohnt. Die App sichert den Spielstand danach von selbst.</small></div></div>
     <div class="two"><button class="row" id="mExp" type="button">Exportieren</button><button class="row" id="mImp" type="button">Importieren</button></div>
-    <div class="box bak"><h3>Sicherung für alles</h3>
+    <div class="box bak hid" id="dbxBox"><h3>Automatisch in Dropbox</h3>
+    <p id="dbxTxt"></p>
+    <button class="row pri mid1" id="dbxSet" type="button">Einrichten</button>
+    <div class="two hid" id="dbxBtns"><button class="row" id="dbxNow" type="button">Jetzt sichern</button><button class="row" id="dbxGet" type="button">Zurückholen</button></div>
+    <button class="lnk hid" id="dbxOff" type="button">Verbindung trennen</button></div>
+    <div class="box bak" id="bakBox"><h3>Sicherung für alles</h3>
     <p>Alle Spielstände, Speicherpunkte und Cheats in einer Datei, zum Beispiel für iCloud. Die Spiele selbst sind nicht dabei.</p>
     <div class="two" id="bakBtns"><button class="row" id="bakMake" type="button">Jetzt sichern</button><button class="row" id="bakLoad" type="button">Einspielen</button></div>
     <div id="bakAsk" class="hid"><p id="bakTxt"></p>
@@ -775,6 +790,25 @@ Public License instead of this License.
   <label>Größe<input type="range" id="edS" min="70" max="150" step="5"><output id="edSv"></output></label>
   <label>Deckkraft<input type="range" id="edO" min="25" max="100" step="5"><output id="edOv"></output></label>
   <div class="two"><button class="row" id="edReset" type="button">Zurücksetzen</button><button class="row pri" id="edDone" type="button" data-first>Fertig</button></div></div>
+</div>
+<div id="dbxDlg" class="dlg hid" role="dialog" aria-modal="true" aria-labelledby="dbxTtl">
+  <div class="sht pnl">
+    <header class="shd"><button class="rnd" id="dbxBack" type="button" data-first aria-label="Zurück zum Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="dbxTtl">Dropbox einrichten</h2><button class="rnd" data-close type="button" aria-label="Einrichtung schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <p>Das machst du nur einmal, es dauert etwa fünf Minuten. Die App bekommt nur einen eigenen Ordner und sieht deine übrigen Dateien nicht.</p>
+    <ol class="stp">
+    <li><b>App bei Dropbox anlegen</b><p>Melde dich an. Wähle <i>Scoped access</i> und <i>App folder</i>, denk dir einen Namen aus, den noch niemand benutzt, und tippe auf <i>Create app</i>.</p>
+    <a class="row" href="https://www.dropbox.com/developers/apps/create" target="_blank" rel="noopener">Dropbox-Seite öffnen</a></li>
+    <li><b>Rechte erlauben</b><p>Öffne dort <i>Permissions</i> und hake diese drei an: <i>files.metadata.read</i>, <i>files.content.write</i> und <i>files.content.read</i>. Tippe dann ganz unten auf <i>Submit</i>, der Knopf ist leicht zu übersehen.</p></li>
+    <li><b>App key einfügen</b><p>Öffne <i>Settings</i> und kopiere den <i>App key</i>. Das <i>App secret</i> brauchst du nicht.</p>
+    <input type="text" id="dbxKey" placeholder="App key" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" aria-label="App key"></li>
+    <li><b>Anmelden</b><p>Erlaube den Zugriff. Dropbox zeigt dir danach einen Code, den du kopierst.</p>
+    <a class="row off" id="dbxLogin" target="_blank" rel="noopener">Bei Dropbox anmelden</a></li>
+    <li id="dbxCodeBox" class="hid"><b>Code einfügen</b>
+    <input type="text" id="dbxCode" placeholder="Code von Dropbox" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="200" aria-label="Code von Dropbox">
+    <button class="row pri mid1" id="dbxGo" type="button">Verbinden</button></li>
+    </ol>
+    <p id="dbxErr" role="status"></p>
+  </div>
 </div>
 <div id="cht" class="dlg hid" role="dialog" aria-modal="true" aria-labelledby="cTtl">
   <div class="sht pnl">
@@ -1568,7 +1602,7 @@ async function persistSave(quiet, changed) {
   if (!changed && ldSav && sameBytes(s, ldSav)) return;
   if (changed) ldSav = null;
   const ok = await idbPut('saves', 'sav:' + id, s);
-  if (ok && changed) await idbPut('saves', 'savt:' + id, t);
+  if (ok && changed) { await idbPut('saves', 'savt:' + id, t); dbxMark(id); }
   if (!quiet) toast(ok ? 'Spielstand gesichert' : 'Spielstand konnte hier nicht gesichert werden – bitte exportieren.', ok ? 1600 : 4500);
 }
 setInterval(() => {
@@ -2508,7 +2542,7 @@ async function loadCheats() {
   cheats = Array.isArray(c) ? c : [];
   compileCheats();
 }
-const saveCheats = () => idbPut('saves', 'cht:' + gameID, cheats);
+const saveCheats = () => { const id = gameID; return idbPut('saves', 'cht:' + id, cheats).then((ok) => { dbxMark(id, 8000); return ok; }); };
 function chtSummary() {
   const on = cheats.filter((c) => c.on).length;
   $('#chtGame').textContent = loaded ? 'Für: ' + gameName + (cheats.length ? ' · ' + cheats.length + (cheats.length === 1 ? ' Cheat, ' : ' Cheats, ') + on + ' aktiv' : '') : 'Starte zuerst ein Spiel.';
@@ -2799,7 +2833,7 @@ $('#chtIn').addEventListener('change', async (e) => {
 });
 
 // ---------- updates ----------
-const APP_VER = 'ds-emulator-v17';
+const APP_VER = 'ds-emulator-v18';
 let updWorker = null, updClicked = false;
 function showUpdate(w) {
   updWorker = w;
@@ -2903,13 +2937,16 @@ async function bakRead(file) {
   if (info.app !== 'ds-emulator-sicherung' || !Array.isArray(info.games)) throw new Error('das ist keine Sicherung dieser App');
   if (info.v > 1) throw new Error('die Sicherung stammt aus einer neueren App-Version');
   if (loaded) await persistSave(true);
+  return {read, info, newer: await bakNewer(read, info)};
+}
+async function bakNewer(read, info) { // Bei wie vielen Spielen ist der Stand hier neuer?
   let newer = 0;
   for (const g of info.games) {
     if (!g.sav) continue;
     const have = await idbGet('saves', 'sav:' + g.id);
     if (have && have.length >= 64 && localNewer(await idbGet('saves', 'savt:' + g.id), g.savt) && !sameBytes(have, await read(g.sav))) newer++;
   }
-  return {read, info, newer};
+  return newer;
 }
 async function bakApply(b, keepNew) {
   let nS = 0, nK = 0, nP = 0, nC = 0, cur = false;
@@ -2947,10 +2984,10 @@ function bakLast() {
   $('#bakLast').textContent = t ? 'Letzte Sicherung: ' + fmtDay(t) + ' um ' + fmtClock(t) : 'Noch keine Sicherung erstellt';
 }
 function bakAsk(b) {
-  bakIn = b; $('#bakAsk').classList.toggle('hid', !b); $('#bakBtns').classList.toggle('hid', !!b);
+  bakIn = b; $('#bakAsk').classList.toggle('hid', !b); const inD = !!b && !!b.dropbox; $('#bakBtns').classList.toggle('hid', !!b && !inD); $(inD ? '#dbxBtns' : '#bakBtns').after($('#bakAsk')); dbxShow();
   if (!b) return;
   const g = b.info.games, n = (f) => g.filter(f).length, p = g.reduce((a, x) => a + (x.points || []).length, 0);
-  $('#bakTxt').textContent = 'Sicherung von ' + fmtDay(b.info.at) + ', ' + fmtClock(b.info.at) + ' Uhr: ' + [cnt(n((x) => x.sav), 'Spielstand', 'Spielstände'), cnt(p, 'Speicherpunkt', 'Speicherpunkte'), 'Cheats für ' + cnt(n((x) => x.cheats), 'Spiel', 'Spiele')].join(', ') + '.';
+  $('#bakTxt').textContent = (inD ? 'In Dropbox, zuletzt geändert ' + fmtDay(b.info.at) + ' um ' + fmtClock(b.info.at) + ': ' : 'Sicherung von ' + fmtDay(b.info.at) + ', ' + fmtClock(b.info.at) + ' Uhr: ') + [cnt(n((x) => x.sav), 'Spielstand', 'Spielstände'), ...(inD ? [] : [cnt(p, 'Speicherpunkt', 'Speicherpunkte')]), ...(inD && !n((x) => x.cheats) ? [] : ['Cheats für ' + cnt(n((x) => x.cheats), 'Spiel', 'Spiele')])].join(', ') + '.';
   $('#bakKeep').classList.toggle('hid', !b.newer); $('#bakKeep').setAttribute('aria-pressed', 'true');
   $('#bakKeepN').textContent = b.newer === 1 ? 'Bei 1 Spiel ist der Stand hier neuer' : 'Bei ' + b.newer + ' Spielen ist der Stand hier neuer';
 }
@@ -2981,6 +3018,7 @@ $('#bakYes').addEventListener('click', async (e) => {
   btn.disabled = true;
   try {
     const r = await bakApply(b, $('#bakKeep').getAttribute('aria-pressed') === 'true');
+    if (b.dropbox) await dbxAfterRestore(b); else await dbxMarkAll();
     bakAsk(null);
     if (r.cur) { closeMenu(); await restartCurrent(r.txt, {cold: true, keep: true}); return; }
     if (loaded) await loadCheats();
@@ -2988,6 +3026,250 @@ $('#bakYes').addEventListener('click', async (e) => {
   } catch (er) { toast('Einspielen fehlgeschlagen: ' + (er.message || er), 5000); }
   finally { btn.disabled = false; }
 });
+
+// ---------- Automatische Sicherung in Dropbox ----------
+// Die App spricht direkt mit Dropbox (OAuth mit PKCE, ohne Server). Kennung und Zugang liegen nur auf diesem Gerät.
+// Ablage: /Spielstände/<Titel>.dsv|.sav und je Spiel eine kleine Datei in /Daten mit Kennung, Uhrzeit, Spielzeit und Cheats.
+const DBX = {api: 'https://api.dropboxapi.com/2/', content: 'https://content.dropboxapi.com/2/', token: 'https://api.dropboxapi.com/oauth2/token', auth: 'https://www.dropbox.com/oauth2/authorize'};
+const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let dbx = lsGet('dsemu-dbx', {}), dbxTok = null, dbxBusy = false, dbxTimer = 0, dbxWait = 5000, dbxGen = 0;
+const dbxQ = new Set(lsGet('dsemu-dbq', [])), dbxVer = new Map();
+const dbxOn = () => FREE && !!dbx.refresh;
+const dbxKeep = () => { lsSet('dsemu-dbx', dbx); lsSet('dsemu-dbq', [...dbxQ]); };
+const b64url = (u) => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const dbxHash = (s) => crc32(s).toString(16) + ':' + s.length;
+class DbxError extends Error { constructor(kind, msg, more) { super(msg || kind); this.kind = kind; Object.assign(this, more); } }
+
+async function dbxPost(url, opt) {
+  try { return await fetch(url, Object.assign({method: 'POST'}, opt)); } catch (e) { throw new DbxError('net', 'keine Verbindung zu Dropbox'); }
+}
+async function dbxGrant(p) {
+  const r = await dbxPost(DBX.token, {body: new URLSearchParams(p)}), j = await r.json().catch(() => ({}));
+  if (r.ok && j.access_token) { dbxTok = {v: j.access_token, until: Date.now() + (j.expires_in || 3600) * 1000 - 120000}; return j; }
+  if (r.status >= 500 || r.status === 429) throw new DbxError('net', 'Dropbox antwortet gerade nicht');
+  throw new DbxError('auth', j.error || 'HTTP ' + r.status, {desc: j.error_description || ''});
+}
+async function dbxCall(host, path, arg, body, again) {
+  if (!dbxTok || Date.now() > dbxTok.until) await dbxGrant({grant_type: 'refresh_token', refresh_token: dbx.refresh, client_id: dbx.key});
+  const h = {Authorization: 'Bearer ' + dbxTok.v}; let b = body;
+  if (host === 'content') {
+    h['Dropbox-API-Arg'] = JSON.stringify(arg).replace(/[\u007f-\uffff]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+    if (body) h['Content-Type'] = 'application/octet-stream';
+  } else if (arg) { h['Content-Type'] = 'application/json'; b = JSON.stringify(arg); }
+  const r = await dbxPost(DBX[host] + path, {headers: h, body: b});
+  if (r.ok) return host === 'content' && !body ? new Uint8Array(await r.arrayBuffer()) : r.json().catch(() => null);
+  const txt = await r.text(); let j = {}; try { j = JSON.parse(txt); } catch (e) {}
+  const sum = j.error_summary || txt.slice(0, 200);
+  if (/missing_scope|required scope/.test(sum)) throw new DbxError('scope', sum, {scope: (j.error && j.error.required_scope) || (/scope '([\w.]+)'/.exec(sum) || [])[1] || ''});
+  if (r.status === 401) {
+    if (!again) { dbxTok = null; return dbxCall(host, path, arg, body, true); }
+    throw new DbxError('auth', sum);
+  }
+  if (r.status === 429 || r.status >= 500) throw new DbxError('net', sum, {wait: (+r.headers.get('Retry-After') || 0) * 1000});
+  if (/insufficient_space/.test(sum)) throw new DbxError('full', sum);
+  if (/not_found/.test(sum)) throw new DbxError('missing', sum);
+  if (/conflict/.test(sum)) throw new DbxError('conflict', sum);
+  throw new DbxError('other', sum);
+}
+const orNull = (p) => p.catch((e) => { if (e.kind === 'missing') return null; throw e; });
+
+// Merken, dass ein Spiel neu gesichert werden muss; hochgeladen wird kurz darauf oder sobald es wieder Internet gibt
+function dbxMark(id, delay = document.hidden ? 0 : 2500) {
+  if (!dbxOn() || !id) return;
+  dbxQ.add(id); dbxVer.set(id, (dbxVer.get(id) || 0) + 1); dbxKeep(); dbxLater(delay);
+}
+function dbxLater(ms) { clearTimeout(dbxTimer); dbxTimer = setTimeout(dbxRun, ms); }
+async function dbxRun() {
+  if (!dbxOn() || dbxBusy) return;
+  if (dbx.err === 'auth' || dbx.err === 'scope') { dbxShow(); return; }
+  const ids = [...dbxQ]; if (!ids.length) { dbxShow(); return; }
+  const gen = dbxGen; dbxBusy = true; dbxShow(); let next = 0;
+  try {
+    for (const id of ids) {
+      const v = dbxVer.get(id); const done = await dbxPush(id);
+      if (gen !== dbxGen) return;
+      if (dbxVer.get(id) === v) dbxQ.delete(id); else next = 1500;
+      if (done) dbx.at = Date.now();
+      dbxKeep();
+    }
+    dbx.err = ''; dbxWait = 5000;
+  } catch (e) {
+    if (gen !== dbxGen) return;
+    dbx.err = e.kind || 'other'; dbx.msg = e.kind === 'scope' ? e.scope : String(e.message || e).slice(0, 160); console.info('Dropbox', dbx.err, dbx.msg);
+    if (dbx.err !== 'auth' && dbx.err !== 'scope') { next = Math.max(e.wait || 0, dbxWait); dbxWait = Math.min(dbxWait * 2, 600000); }
+  } finally { dbxBusy = false; if (gen === dbxGen) dbxKeep(); dbxShow(); }
+  if (next) dbxLater(next);
+}
+async function dbxTitle(id) {
+  const m = await idbGet('roms', 'meta:' + id);
+  return m ? gameTitle(m) : id.replace(/^hb:/, '').replace(/^gba:/, 'GBA ').replace(/\.(nds|srl)$/i, '').trim();
+}
+const dbxSide = (id) => '/Daten/' + id.replace(/[^\w.-]+/g, '_').slice(0, 40) + '-' + crc32(new TextEncoder().encode(id)).toString(16) + '.json';
+const dbxPut = (path, u8, mode, t) => dbxCall('content', 'files/upload', Object.assign({path, mode, autorename: false, mute: true}, t ? {client_modified: new Date(t).toISOString().replace(/\.\d+Z$/, 'Z')} : {}), u8);
+function dbxBlank(s, id) { // noch nie im Spiel gespeichert: überall derselbe Wert (DS-Dateien haben am Ende 122 Bytes Kennung)
+  const n = s.length - (id.startsWith('gba:') ? 0 : 122), a = s[0]; if (a !== 255 && a !== 0) return false;
+  for (let i = 1; i < n; i++) if (s[i] !== a) return false;
+  return true;
+}
+async function dbxPush(id) {
+  const s = await idbGet('saves', 'sav:' + id), cheats = (await idbGet('saves', 'cht:' + id)) || [], savt = (await idbGet('saves', 'savt:' + id)) || 0, time = (await idbGet('saves', 'time:' + id)) || 0;
+  const any = !!s && s.length >= 64, has = any && !dbxBlank(s, id); if (!any && !cheats.length) return false;
+  const title = await dbxTitle(id), hash = has ? dbxHash(s) : '';
+  let st = await idbGet('saves', 'dbx:' + id);
+  if (!st || st.hold) { // erster Kontakt: Liegt dort schon etwas von einem anderen Gerät?
+    const side = await orNull(dbxCall('content', 'files/download', {path: dbxSide(id)}));
+    const old = side && JSON.parse(new TextDecoder().decode(side)), f = old && old.file && await orNull(dbxCall('api', 'files/get_metadata', {path: old.file}));
+    st = {file: f ? old.file : '', rev: f ? f.rev : '', hash: ''};
+    if (f) {
+      if (has && sameBytes(await dbxCall('content', 'files/download', {path: old.file}), s)) st.hash = hash;
+      else { await idbPut('saves', 'dbx:' + id, Object.assign(st, {hold: true})); return false; } // nie ungefragt überschreiben
+    }
+  }
+  if (!has && !cheats.length) return false;
+  if (has && st.hash !== hash) {
+    const ext = id.startsWith('gba:') ? '.sav' : '.dsv'; let r = null;
+    if (st.rev) {
+      try { r = await dbxPut(st.file, s, {'.tag': 'update', update: st.rev}, savt); }
+      catch (e) {
+        if (e.kind !== 'conflict') throw e;
+        // Ein anderes Gerät war schneller: dessen Stand als Kopie behalten, dann den hiesigen ablegen
+        const d = new Date(), p2 = (n) => String(n).padStart(2, '0'), stamp = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + '.' + p2(d.getMinutes());
+        if (await orNull(dbxCall('api', 'files/get_metadata', {path: st.file}))) {
+          await dbxCall('api', 'files/copy_v2', {from_path: st.file, to_path: st.file.replace(/(\.\w+)$/, ' (anderes Gerät ' + stamp + ')$1'), autorename: true});
+          toast('In Dropbox lag ein anderer Stand von „' + title + '“. Er bleibt dort als Kopie erhalten.', 5000);
+        }
+        r = await dbxPut(st.file, s, 'overwrite', savt);
+      }
+    } else {
+      const taken = new Set((await idbPairs('saves', 'dbx:')).filter((x) => x[0] !== id).map((x) => x[1].file));
+      for (let k = 1; !r && k < 9; k++) {
+        const path = '/Spielstände/' + safeFile(title).slice(0, 90).trim() + (k > 1 ? ' ' + k : '') + ext;
+        if (taken.has(path)) continue;
+        try { r = await dbxPut(path, s, 'add', savt); st.file = path; } catch (e) { if (e.kind !== 'conflict') throw e; }
+      }
+      if (!r) throw new DbxError('other', 'kein freier Dateiname');
+    }
+    st = {file: r.path_display || st.file, rev: r.rev, hash};
+    await idbPut('saves', 'dbx:' + id, st);
+  }
+  await dbxPut(dbxSide(id), new TextEncoder().encode(JSON.stringify({app: 'ds-emulator-dropbox', v: 1, id, title, file: st.file, savt, time: Math.round(time), cheats}, null, 1)), 'overwrite');
+  await idbPut('saves', 'dbx:' + id, st);
+  return true;
+}
+async function dbxList(path) {
+  let r = await orNull(dbxCall('api', 'files/list_folder', {path})), all = [];
+  while (r) { all = all.concat(r.entries.filter((e) => e['.tag'] === 'file')); r = r.has_more ? await dbxCall('api', 'files/list_folder/continue', {cursor: r.cursor}) : null; }
+  return all;
+}
+async function dbxFetch() { // Inhalt von Dropbox so aufbereiten wie eine Sicherungsdatei
+  const files = new Map((await dbxList('/Spielstände')).map((f) => [(f.path_lower || f.path_display).toLowerCase(), f])), info = {at: 0, games: []}, cache = new Map();
+  for (const d of await dbxList('/Daten')) {
+    let g; try { g = JSON.parse(new TextDecoder().decode(await dbxCall('content', 'files/download', {path: d.path_lower || d.path_display}))); } catch (e) { if (e.kind) throw e; continue; }
+    if (g.app !== 'ds-emulator-dropbox' || g.v !== 1 || typeof g.id !== 'string') continue;
+    const f = files.get(String(g.file || '').toLowerCase()), n = '#' + g.id;
+    if (Array.isArray(g.cheats) && g.cheats.length) cache.set(n, new TextEncoder().encode(JSON.stringify(g.cheats)));
+    if (f || cache.has(n)) info.games.push({id: g.id, title: g.title, savt: +g.savt || 0, time: +g.time || 0, sav: f ? g.file : '', rev: f ? f.rev : '', cheats: cache.has(n) ? n : '', points: []});
+    info.at = Math.max(info.at, Date.parse(d.server_modified) || 0);
+  }
+  const read = async (n) => { if (!cache.has(n)) cache.set(n, await dbxCall('content', 'files/download', {path: n})); return cache.get(n); };
+  return {read, info, dropbox: true, newer: await bakNewer(read, info)};
+}
+async function dbxAfterRestore(b) {
+  dbx.more = 0; dbxKeep(); // Stand der Dinge merken, damit danach ohne Rückfrage weiter gesichert wird
+  for (const g of b.info.games) if (g.sav) { await idbPut('saves', 'dbx:' + g.id, {file: g.sav, rev: g.rev, hash: dbxHash(await b.read(g.sav))}); dbxMark(g.id, 1500); }
+}
+async function dbxMarkAll() {
+  const ids = new Set([...(await idbPairs('saves', 'sav:')), ...(await idbPairs('saves', 'cht:'))].map((x) => x[0]));
+  for (const id of ids) dbxMark(id, 300);
+  return ids.size;
+}
+const dbxTime = (t) => fmtDay(t) + ' um ' + fmtClock(t);
+async function dbxShow() {
+  const on = dbxOn(), n = dbxQ.size, bad = dbx.err === 'auth' || dbx.err === 'scope';
+  $('#dbxBox').classList.toggle('hid', !FREE); if (!FREE) return;
+  const hold = on ? (await idbPairs('saves', 'dbx:').catch(() => [])).filter((x) => x[1].hold).length : 0;
+  $('#dbxTxt').textContent = !on ? 'Nach jedem Speichern im Spiel landet der Spielstand von selbst in deiner Dropbox. Speicherpunkte sind nicht dabei.' :
+    dbx.err === 'auth' ? 'Dropbox lässt die App nicht mehr hinein. Bitte verbinde sie neu.' :
+    dbx.err === 'scope' ? 'In Dropbox fehlt das Recht ' + (dbx.msg || 'zum Schreiben') + '. Hake es unter „Permissions“ an, tippe unten auf „Submit“ und verbinde neu.' :
+    dbxBusy ? 'Wird gesichert …' :
+    hold ? 'Für ' + cnt(hold, 'Spiel', 'Spiele') + ' liegt in Dropbox schon ein anderer Stand. Tippe auf „Zurückholen“ und entscheide, welcher bleibt.' :
+    dbx.err === 'full' ? 'Deine Dropbox ist voll. ' + cnt(n, 'Spielstand wartet', 'Spielstände warten') + '.' :
+    n && dbx.err === 'net' ? cnt(n, 'Spielstand wartet', 'Spielstände warten') + ' auf Internet und ' + (n === 1 ? 'wird' : 'werden') + ' dann von selbst gesichert.' :
+    n && dbx.err ? 'Dropbox meldet einen Fehler: ' + dbx.msg + '. Die App versucht es weiter.' :
+    dbx.more ? 'In Dropbox ' + (dbx.more === 1 ? 'liegt schon 1 Spielstand' : 'liegen schon ' + dbx.more + ' Spielstände') + '. Mit „Zurückholen“ ' + (dbx.more === 1 ? 'kommt er' : 'kommen sie') + ' auf dieses Gerät.' :
+    dbx.at ? 'Verbunden' + (dbx.name ? ' als ' + dbx.name : '') + '. Zuletzt gesichert: ' + dbxTime(dbx.at) + '.' : 'Verbunden' + (dbx.name ? ' als ' + dbx.name : '') + '. Sobald du im Spiel speicherst, geht es los.';
+  $('#dbxSet').classList.toggle('hid', on && !bad); $('#dbxSet').textContent = bad ? 'Neu verbinden' : 'Einrichten';
+  $('#dbxBtns').classList.toggle('hid', !on || bad || (!!bakIn && !!bakIn.dropbox)); $('#dbxOff').classList.toggle('hid', !on);
+  $('#dbxInfo').textContent = !on ? '' : bad ? 'Dropbox: bitte neu verbinden' : hold ? 'Dropbox: Entscheidung nötig (Einstellungen → Spielstand)' : n ? 'Dropbox: ' + cnt(n, 'Spielstand wartet', 'Spielstände warten') : dbx.at ? 'Dropbox: gesichert ' + dbxTime(dbx.at) : 'Dropbox: verbunden';
+}
+// ---- Einrichten
+async function dbxStep() { // Anmelde-Adresse vorbereiten; der Prüfwert bleibt gespeichert, falls iOS die App zwischendurch neu lädt
+  const key = $('#dbxKey').value.trim(), ok = /^[a-z0-9]{10,24}$/i.test(key), a = $('#dbxLogin');
+  a.classList.toggle('off', !ok); $('#dbxCodeBox').classList.toggle('hid', !ok);
+  if (!ok) { a.removeAttribute('href'); return; }
+  let p = lsGet('dsemu-dbv', null);
+  if (!p || p.key !== key) { p = {key, ver: b64url(crypto.getRandomValues(new Uint8Array(48)))}; lsSet('dsemu-dbv', p); }
+  const sub = window.crypto && crypto.subtle, ch = sub ? b64url(new Uint8Array(await sub.digest('SHA-256', new TextEncoder().encode(p.ver)))) : p.ver;
+  a.href = DBX.auth + '?' + new URLSearchParams({client_id: key, response_type: 'code', token_access_type: 'offline', code_challenge: ch, code_challenge_method: sub ? 'S256' : 'plain'});
+}
+function dbxOpen() { const p = lsGet('dsemu-dbv', null); $('#dbxKey').value = (p && p.key) || dbx.key || ''; $('#dbxCode').value = ''; $('#dbxErr').textContent = ''; openDlg('dbxDlg'); dbxStep(); }
+$('#dbxSet').addEventListener('click', dbxOpen);
+$('#dbxBack').addEventListener('click', () => { openMenu(); showTab('stand'); });
+$('#dbxKey').addEventListener('input', dbxStep);
+$('#dbxGo').addEventListener('click', async (e) => {
+  const btn = e.currentTarget, p = lsGet('dsemu-dbv', null), code = $('#dbxCode').value.trim(), err = $('#dbxErr');
+  if (btn.disabled || !p) return;
+  if (!code) { err.textContent = 'Füge zuerst den Code von Dropbox ein.'; return; }
+  btn.disabled = true; err.textContent = 'Verbinde …';
+  try {
+    const j = await dbxGrant({grant_type: 'authorization_code', code, code_verifier: p.ver, client_id: p.key});
+    if (!j.refresh_token) throw new DbxError('auth', 'no_refresh');
+    dbxGen++; dbx = {key: p.key, refresh: j.refresh_token, name: '', at: 0, err: ''}; dbxQ.clear(); lsSet('dsemu-dbv', null); dbxKeep();
+    const me = await dbxCall('api', 'users/get_current_account', null).catch(() => null);
+    if (me && me.name) { dbx.name = String(me.name.display_name || '').slice(0, 40); dbxKeep(); }
+    if (loaded) await persistSave(true);
+    if (!(await dbxMarkAll())) dbx.more = (await dbxList('/Daten').catch(() => [])).length;
+    openMenu(); showTab('stand'); dbxView();
+    toast('Mit Dropbox verbunden', 1500);
+  } catch (er) {
+    err.textContent = er.kind === 'net' ? 'Keine Verbindung zu Dropbox. Prüfe dein Internet und tippe noch einmal.' :
+      /client|app/.test(er.message) ? 'Dropbox kennt diesen App key nicht. Kopiere ihn noch einmal von der Seite „Settings“.' :
+      er.kind === 'auth' ? 'Der Code passt nicht oder ist abgelaufen. Tippe noch einmal auf „Bei Dropbox anmelden“ und kopiere den neuen Code.' : 'Das hat nicht geklappt: ' + er.message;
+  } finally { btn.disabled = false; }
+});
+function dbxView() { const pn = $('[data-pane=stand]'); pn.scrollTop += $('#dbxBox').getBoundingClientRect().bottom - pn.getBoundingClientRect().bottom + 20; }
+$('#dbxNow').addEventListener('click', async () => {
+  if (dbxBusy) return;
+  if (loaded) await persistSave(true);
+  dbx.err = ''; dbxWait = 5000;
+  if (!(await dbxMarkAll())) { toast('Es gibt noch keine Spielstände zum Sichern.', 3000); return; }
+  clearTimeout(dbxTimer); await dbxRun(); if (!dbx.err && !dbxQ.size) toast('In Dropbox gesichert');
+});
+$('#dbxGet').addEventListener('click', async (e) => {
+  const btn = e.currentTarget; if (btn.disabled) return; btn.disabled = true; btn.textContent = 'Lade …';
+  try {
+    if (loaded) await persistSave(true);
+    const b = await dbxFetch();
+    if (!b.info.games.length) toast('In Dropbox liegt noch kein Spielstand.', 3500); else { bakAsk(b); dbxView(); }
+  } catch (er) {
+    if (er.kind === 'auth' || er.kind === 'scope') { dbx.err = er.kind; dbx.msg = er.scope || ''; dbxKeep(); dbxShow(); }
+    else toast(er.kind === 'net' ? 'Keine Verbindung zu Dropbox.' : 'Zurückholen nicht möglich: ' + (er.message || er), 4500);
+  } finally { btn.disabled = false; btn.textContent = 'Zurückholen'; }
+});
+$('#dbxOff').addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  if (!btn.dataset.sure) { btn.dataset.sure = 1; btn.textContent = 'Wirklich trennen?'; setTimeout(() => { delete btn.dataset.sure; btn.textContent = 'Verbindung trennen'; }, 4000); return; }
+  delete btn.dataset.sure; btn.textContent = 'Verbindung trennen';
+  dbxGen++; clearTimeout(dbxTimer);
+  dbxCall('api', 'auth/token/revoke', null).catch(() => {});
+  const key = dbx.key; dbx = {key}; dbxQ.clear(); dbxKeep();
+  for (const [id] of await idbPairs('saves', 'dbx:')) await idbDel('saves', 'dbx:' + id);
+  bakAsk(null); dbxShow(); toast('Verbindung getrennt. Deine Dateien in Dropbox bleiben erhalten.', 4000);
+});
+addEventListener('online', () => { if (dbxQ.size) { dbxWait = 5000; dbxLater(800); } });
+document.addEventListener('visibilitychange', () => { if (dbxQ.size) dbxLater(document.hidden ? 0 : 1500); });
+setTimeout(() => { dbxShow(); if (dbxOn() && dbxQ.size) dbxRun(); }, 3000);
 
 // export / import saves
 function safeFile(n) { return n.replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim() || 'Spielstand'; }
@@ -3036,6 +3318,7 @@ $('#savIn').addEventListener('change', async (e) => {
     const dsv = gba ? (gbaSave(b) ? b : null) : hasCookie(b) ? b : rawToDsv(b);
     if (!dsv) { toast('Unbekanntes Spielstand-Format (Größe ' + b.length + ' Byte).', 4500); return; }
     if (!(await idbPut('saves', 'sav:' + gameID, dsv)) || !(await idbPut('saves', 'savt:' + gameID, Date.now()))) { toast('Spielstand konnte in diesem Browser nicht gespeichert werden.', 4500); return; }
+    dbxMark(gameID, 0);
     closeMenu();
     restartCurrent('Spielstand importiert', {cold: true, keep: true});
   } catch (er) { toast('Import fehlgeschlagen: ' + (er.message || er), 4500); }
