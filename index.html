@@ -384,6 +384,13 @@ body:has(#sheet:not(.hid)) #toast{bottom:calc(84px + env(safe-area-inset-bottom)
 .stp button.row{margin-top:8px}
 #dbxErr{color:#ffb4a8;min-height:1.4em}
 #dbxInfo:empty{display:none}
+.gpg{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.gpg[data-g=Tasten]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gpg .row{min-height:48px;border:2px solid transparent;padding:4px 12px}.gpg .rv{text-align:right;color:#d6d8e6}
+.gpg .row.on{background:#2f6b47}.gpg .row[aria-pressed=true]{border-color:var(--acc)}
+#gpBar{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));margin:14px -16px 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:#1a1b24;box-shadow:0 -12px 24px rgba(10,10,16,.7)}#gpBar.hid{display:none}
+#gpBar b{display:block;margin:0 2px 10px;font-weight:500}
+.gpn :focus{outline:3px solid #fff!important;outline-offset:-3px}
 .row small:empty{display:none}
 .lic{white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;max-height:320px;overflow:auto;background:rgba(0,0,0,.25);border-radius:10px;padding:10px}
 summary{cursor:pointer;font-size:14px;padding:6px 0}
@@ -405,6 +412,7 @@ summary{cursor:pointer;font-size:14px;padding:6px 0}
     <div class="sr"><span>Zeigen</span><div class="sg" role="group" aria-label="Bildschirme zeigen"><button type="button" data-focus="both">Beide</button><button type="button" data-focus="top">Oben</button><button type="button" data-focus="bottom">Unten</button></div></div>
     <div class="sr"><span>Layout</span><div class="sg" role="group" aria-label="Layout"><button type="button" data-lay="1">Schwarz</button><button type="button" data-lay="0">Blau</button></div></div>
     <button class="row" type="button" data-opt="swap" aria-pressed="false">Bildschirme tauschen<span class="sw"></span></button>
+    <button class="row" id="awRow" type="button" data-opt="awake" aria-pressed="true"><span>Display bleibt an<small>Solange ein Spiel läuft</small></span><span class="sw"></span></button>
     <button class="row l1" type="button" data-opt="hud" aria-pressed="true">fps-Anzeige<span class="sw"></span></button>
     <button class="row l2" type="button" data-opt="bigTop" aria-pressed="true">Oberer Bildschirm größer<span class="sw"></span></button>
     <button class="row hid" id="fullRow" type="button" data-opt="fullH" aria-pressed="true"><span>Ganze Bildschirmhöhe<small>Aus, falls unten etwas abgeschnitten ist</small></span><span class="sw"></span></button>
@@ -412,8 +420,9 @@ summary{cursor:pointer;font-size:14px;padding:6px 0}
     <div class="pane hid" data-pane="steuerung">
     <button class="row" type="button" data-opt="pad" aria-pressed="true">Bildschirmtasten<span class="sw"></span></button>
     <button class="row" id="mPads" type="button"><span>Tasten anpassen<small>Größe, Position und Deckkraft</small></span><span class="rv chev"></span></button>
+    <button class="row" id="mGp" type="button"><span>Controller<small id="gpInfo">Nicht verbunden</small></span><span class="rv chev"></span></button>
     <div class="box"><h3>Tastatur</h3><dl class="kys"><div><dt>Kreuz</dt><dd>Pfeile</dd></div><div><dt>Start</dt><dd>Enter</dd></div><div><dt>A</dt><dd>X</dd></div><div><dt>Select</dt><dd>Shift</dd></div><div><dt>B</dt><dd>Y oder Z</dd></div><div><dt>L</dt><dd>Q</dd></div><div><dt>X</dt><dd>S</dd></div><div><dt>R</dt><dd>W</dd></div><div><dt>Y</dt><dd>A</dd></div><div><dt>Turbo</dt><dd>Leertaste</dd></div><div><dt>Pause</dt><dd>P</dd></div><div><dt>Menü</dt><dd>Esc</dd></div><div><dt>Zeigen</dt><dd>F</dd></div></dl></div>
-    <p><span class="nds">Der untere Bildschirm reagiert auf Finger und Maus. </span>Gamepads werden automatisch erkannt.</p>
+    <p class="nds">Der untere Bildschirm reagiert auf Finger und Maus.</p>
     </div>
     <div class="pane hid" data-pane="stand">
     <div id="snapBox">
@@ -810,6 +819,18 @@ Public License instead of this License.
     <p id="dbxErr" role="status"></p>
   </div>
 </div>
+<div id="gpDlg" class="dlg hid" role="dialog" aria-modal="true" aria-labelledby="gpTtl">
+  <div class="sht pnl">
+    <header class="shd"><button class="rnd" id="gpBack" type="button" data-first aria-label="Zurück zum Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="gpTtl">Controller</h2><button class="rnd" data-close type="button" aria-label="Controller schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <p id="gpTxt" role="status"></p>
+    <div id="gpList"></div>
+    <h3>Schnell ändern</h3>
+    <button class="row mid1" id="gpSwp" type="button">A/B und X/Y tauschen</button>
+    <button class="row mid1" id="gpRst" type="button">Standard wiederherstellen</button>
+    <p>Im Menü wählst du mit dem Steuerkreuz aus. A bestätigt, B geht zurück, L und R wechseln den Bereich.</p>
+    <div id="gpBar" class="hid"><b id="gpBarT"></b><div class="two"><button class="row" id="gpClr" type="button">Leer lassen</button><button class="row" id="gpNo" type="button">Abbrechen</button></div></div>
+  </div>
+</div>
 <div id="cht" class="dlg hid" role="dialog" aria-modal="true" aria-labelledby="cTtl">
   <div class="sht pnl">
     <header class="shd"><button class="rnd" id="chtBack" type="button" data-first aria-label="Zurück zum Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="cTtl">Cheats</h2><button class="rnd" data-close type="button" aria-label="Cheats schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
@@ -901,7 +922,7 @@ const COOKIE = '|-DESMUME SAVE-|';
 const SAVE_TYPES = {512: [1, 1], 8192: [2, 2], 32768: [4, 2], 65536: [3, 2], 262144: [5, 3], 524288: [6, 3], 1048576: [7, 3], 2097152: [8, 3], 4194304: [9, 3], 8388608: [10, 3], 16777216: [11, 3], 33554432: [12, 3], 67108864: [13, 3]};
 
 // ---------- settings ----------
-const cfg = {sound: true, turbo: false, swap: false, sharp: false, pad: true, bigTop: true, layout1: true, eco: false, fullH: true, hud: true, resume: true};
+const cfg = {sound: true, turbo: false, swap: false, sharp: false, pad: true, bigTop: true, layout1: true, eco: false, fullH: true, hud: true, resume: true, awake: true};
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('dsemu-cfg') || '{}')); } catch (e) {}
 if (!['sharp', 'smooth', 'xbr', 'retro'].includes(cfg.render)) cfg.render = cfg.smooth ? 'smooth' : 'sharp';
 if (![2, 3, 4].includes(cfg.turboSpeed)) cfg.turboSpeed = 3;
@@ -1845,19 +1866,19 @@ function fillGaps() {
 let last = performance.now(), acc = 0, lastShow = 0;
 function loop(t) {
   requestAnimationFrame(loop);
+  pollGamepad(t);
   if (!loaded || paused || menuOpen || homeOpen) { last = t; return; }
   let dt = t - last; last = t;
   if (dt > 250) dt = FT;
   playSec += dt / 1000;
   if (t - lastAuto > 300000) autoSnap(); // zur Sicherheit alle 5 Minuten
-  const turbo = cfg.turbo || holdTurbo;
+  const turbo = cfg.turbo || holdTurbo || gpTurbo;
   const tsp = turbo ? cfg.turboSpeed : 1;
   acc += dt * tsp;
   let n = Math.floor(acc / FT);
   if (n < 1) return;
   const cap = turbo ? tsp * 2 + 2 : 3;
   if (n > cap) { n = cap; acc = 0; } else acc -= n * FT;
-  pollGamepad();
   const keys = padMask | keyMask | gpMask;
   // Akku-Sparmodus: nur etwa jedes zweite Bild berechnen (der Kern überspringt dann die Grafik) und anzeigen
   const show = !cfg.eco || t - lastShow >= 30;
@@ -1961,22 +1982,6 @@ function onKey(e) {
 }
 addEventListener('keydown', onKey);
 addEventListener('keyup', onKey);
-
-// ---------- gamepad ----------
-const GP = {0: 'b', 1: 'a', 2: 'y', 3: 'x', 4: 'l', 5: 'r', 6: 'l', 7: 'r', 8: 'select', 9: 'start', 12: 'up', 13: 'down', 14: 'left', 15: 'right'};
-let gpSeen = false;
-addEventListener('gamepadconnected', () => { gpSeen = true; toast('Gamepad verbunden'); });
-function pollGamepad() {
-  if (!gpSeen || !navigator.getGamepads) return;
-  let m = 0;
-  for (const g of navigator.getGamepads()) {
-    if (!g) continue;
-    for (const i in GP) if (g.buttons[i] && g.buttons[i].pressed) m |= BIT[GP[i]];
-    if (g.axes[0] < -0.5) m |= BIT.left; if (g.axes[0] > 0.5) m |= BIT.right;
-    if (g.axes[1] < -0.5) m |= BIT.up; if (g.axes[1] > 0.5) m |= BIT.down;
-  }
-  if (m !== gpMask) { gpMask = m; paint(); }
-}
 
 // ---------- menu ----------
 function updatePauseBtn() {
@@ -2833,7 +2838,7 @@ $('#chtIn').addEventListener('change', async (e) => {
 });
 
 // ---------- updates ----------
-const APP_VER = 'ds-emulator-v18';
+const APP_VER = 'ds-emulator-v19';
 let updWorker = null, updClicked = false;
 function showUpdate(w) {
   updWorker = w;
@@ -3270,6 +3275,174 @@ $('#dbxOff').addEventListener('click', async (e) => {
 addEventListener('online', () => { if (dbxQ.size) { dbxWait = 5000; dbxLater(800); } });
 document.addEventListener('visibilitychange', () => { if (dbxQ.size) dbxLater(document.hidden ? 0 : 1500); });
 setTimeout(() => { dbxShow(); if (dbxOn() && dbxQ.size) dbxRun(); }, 3000);
+
+// ---------- controller ----------
+// Eingänge heißen b<Nr> (Taste) und a<Nr>+ / a<Nr>- (Stick-Richtung). Die Belegung ordnet jedem Eingang eine Funktion zu
+// und wird je Controller-Art gespeichert. Safari meldet bei Switch-Controllern die aufgedruckten Buchstaben, Chrome die Position.
+const GP_WK = /AppleWebKit/.test(navigator.userAgent) && !/Chrom(e|ium)\//.test(navigator.userAgent);
+const GP_STD = {b0: 'b', b1: 'a', b2: 'y', b3: 'x', b4: 'l', b5: 'r', b6: 'menu', b7: 'turbo', b8: 'select', b9: 'start', b11: 'focus', b12: 'up', b13: 'down', b14: 'left', b15: 'right', 'a0-': 'left', 'a0+': 'right', 'a1-': 'up', 'a1+': 'down'};
+const GP_DEF = {std: GP_STD, ps: GP_STD, xb: GP_STD, nin: GP_WK ? Object.assign({}, GP_STD, {b0: 'a', b1: 'b', b2: 'x', b3: 'y'}) : GP_STD};
+const GP_TXT = {
+  std: ['Taste unten', 'Taste rechts', 'Taste links', 'Taste oben', 'L1', 'R1', 'L2', 'R2', 'Select', 'Start', 'Stick links', 'Stick rechts'],
+  ps: ['Kreuz', 'Kreis', 'Quadrat', 'Dreieck', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options', 'L3', 'R3'],
+  xb: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Ansicht', 'Menü', 'LS', 'RS'],
+  nin: [...(GP_WK ? ['A', 'B', 'X', 'Y'] : ['B', 'A', 'Y', 'X']), 'L', 'R', 'ZL', 'ZR', 'Minus', 'Plus', 'Linker Stick', 'Rechter Stick']
+};
+const GP_ACT = [['Tasten', [['a', 'A'], ['b', 'B'], ['x', 'X'], ['y', 'Y'], ['l', 'L'], ['r', 'R'], ['start', 'Start'], ['select', 'Select']]],
+  ['App', [['menu', 'Menü'], ['turbo', 'Turbo, solange gedrückt'], ['turboT', 'Turbo an und aus'], ['focus', 'Bildschirme wechseln']]],
+  ['Richtungen', [['up', 'Hoch'], ['down', 'Runter'], ['left', 'Links'], ['right', 'Rechts']]]];
+let gpSeen = false, gpFam = 'std', gpName = '', gpTurbo = false, gpPrev = new Set(), gpHold = new Set(), gpMode = '', gpCap = '', gpRep = 0, gpLast = performance.now();
+if (!cfg.gp || typeof cfg.gp !== 'object') cfg.gp = {};
+const gpMap = (f) => cfg.gp[f] || GP_DEF[f];
+function gpKind(id) {
+  const s = String(id || '');
+  if (/dualsense|dualshock|playstation|054c|wireless controller/i.test(s) && !/xbox|045e/i.test(s)) return ['ps', /dualsense|0ce6|0df2/i.test(s) ? 'DualSense' : 'PlayStation-Controller'];
+  if (/nintendo|joy-?con|pro controller|057e/i.test(s)) return ['nin', /joy-?con/i.test(s) ? 'Joy-Con' : 'Switch-Controller'];
+  if (/xbox|045e|xinput/i.test(s)) return ['xb', 'Xbox-Controller'];
+  return ['std', s.replace(/\(.*?\)|extended gamepad/gi, '').trim().slice(0, 28) || 'Controller'];
+}
+const gpPads = () => { try { return [...navigator.getGamepads()].filter((g) => g && g.connected !== false); } catch (e) { return []; } };
+function gpUse(g) { const [f, n] = gpKind(g.id); if (f === gpFam && n === gpName) return; gpFam = f; gpName = n; gpShow(); }
+addEventListener('gamepadconnected', (e) => { gpSeen = true; gpUse(e.gamepad); gpShow(); toast(gpName + ' verbunden'); });
+addEventListener('gamepaddisconnected', () => {
+  if (gpPads().length) return;
+  const n = gpName; gpSeen = false; gpName = ''; gpPrev = new Set(); gpTurbo = false; gpMask = 0; gpCap = ''; paint(); gpShow(); root.classList.remove('gpn');
+  if (loaded && !menuOpen && !homeOpen && !paused) openMenu(); // nicht weiterlaufen lassen, wenn der Controller ausgeht
+  toast((n || 'Controller') + ' getrennt', 3000);
+});
+function gpRead(g, out) {
+  g.buttons.forEach((b, i) => { if (b && (b.pressed || b.value > 0.5)) out.add('b' + i); });
+  g.axes.forEach((v, i) => { if (v < -0.5) out.add('a' + i + '-'); else if (v > 0.5) out.add('a' + i + '+'); });
+}
+function pollGamepad(t) {
+  if (!gpSeen) return;
+  const now = new Set(), acts = new Set(), hit = new Set(); // gedrückt, Funktionen, neu gedrückt
+  for (const g of gpPads()) {
+    const s = new Set(); gpRead(g, s); const pre = g.index + ':';
+    const fresh = [...s].filter((x) => !gpPrev.has(pre + x)); if (fresh.length) { gpLast = performance.now(); gpUse(g); }
+    const map = gpMap(gpKind(g.id)[0]);
+    for (const x of s) {
+      now.add(pre + x);
+      if (gpHold.has(pre + x) || !map[x]) continue;
+      acts.add(map[x]); if (!gpPrev.has(pre + x)) hit.add(map[x]);
+    }
+    if (gpCap && fresh.length && !fresh.some((x) => gpHold.has(pre + x))) { gpAssign(gpKind(g.id)[0], gpCap, fresh[0]); gpHold = new Set(now); }
+  }
+  for (const x of gpHold) if (!now.has(x)) gpHold.delete(x);
+  gpPrev = now;
+  // Beim Wechsel zwischen Spiel und Menü zählen noch gedrückte Tasten erst nach dem Loslassen wieder
+  const mode = dlgOpen || (homeOpen ? 'home' : lid ? 'lid' : 'spiel');
+  if (mode !== gpMode) { gpMode = mode; gpHold = new Set(now); acts.clear(); hit.clear(); gpRep = 0; }
+  let m = 0; gpTurbo = false;
+  if (mode === 'spiel' && loaded) {
+    for (const a of acts) if (BIT[a]) m |= BIT[a];
+    gpTurbo = acts.has('turbo');
+    if (hit.has('menu')) { openMenu(); root.classList.add('gpn'); } else if (hit.has('turboT')) { $('#cTurbo').click(); toast(cfg.turbo ? 'Turbo an' : 'Turbo aus', 1200); } else if (hit.has('focus')) cycleFocus();
+  } else if (mode === 'lid') { if (hit.size) setLid(false); }
+  else if (mode === 'gpDlg') { document.querySelectorAll('[data-gp]').forEach((b) => b.classList.toggle('on', acts.has(b.dataset.gp))); }
+  else if (mode !== 'edl') gpNav(acts, hit, t);
+  if (m !== gpMask) { gpMask = m; paint(); }
+}
+// Menü und Startseite mit dem Controller: Kreuz wählt, A tippt, B geht zurück, L und R wechseln den Reiter
+const gpVis = (e) => !e.disabled && e.offsetParent !== null && getComputedStyle(e).pointerEvents !== 'none' && e.getBoundingClientRect().height > 0;
+function gpFocus(e) { if (!e) return; root.classList.add('gpn'); e.focus({preventScroll: true}); e.scrollIntoView({block: 'nearest'}); }
+function gpGo(dir) {
+  const box = dlgOpen ? $('#' + dlgOpen) : $('#home'), head = dlgOpen === 'sheet' ? $('#mPause') : null;
+  const all = [...box.querySelectorAll('button, a[href], summary, input:not([type=file])')].filter((e) => !e.closest('.tabs, claude-share') && gpVis(e));
+  const cur = document.activeElement, list = all.filter((e) => e !== head);
+  if (!all.includes(cur) || !root.classList.contains('gpn')) { gpFocus(all.includes(cur) ? cur : dlgOpen === 'sheet' ? list[0] : all.find((e) => e.matches('[data-first], .hcta')) || all[0]); return; }
+  if (cur === head) { if (dir === 'down') gpFocus(list[0]); return; }
+  const c = cur.getBoundingClientRect(), v = dir === 'up' || dir === 'down', s = dir === 'down' || dir === 'right' ? 1 : -1; let best = null, bs = 1e9;
+  for (const e of list) {
+    if (e === cur) continue;
+    const r = e.getBoundingClientRect(), a = v ? (s > 0 ? r.top - c.bottom : c.top - r.bottom) : (s > 0 ? r.left - c.right : c.left - r.right);
+    if (a < -6) continue;
+    const off = v ? Math.max(0, r.left - c.right, c.left - r.right) : Math.max(0, r.top - c.bottom, c.top - r.bottom);
+    if (!v && off > 0) continue;
+    const mid = v ? Math.abs(r.left - c.left) : Math.abs(r.top - c.top), sc = Math.max(0, a) + off * 2 + mid * 0.1;
+    if (sc < bs) { bs = sc; best = e; }
+  }
+  if (best) gpFocus(best); else if (dir === 'up' && head) gpFocus(head);
+}
+function gpNav(acts, hit, t) {
+  if (dlgOpen === null && $('#home').classList.contains('busy')) return;
+  const dir = ['up', 'down', 'left', 'right'].find((d) => acts.has(d));
+  if (!dir) gpRep = 0; else if (hit.has(dir) || !gpRep) { gpRep = t + 420; gpGo(dir); } else if (t > gpRep) { gpRep = t + 130; gpGo(dir); }
+  if (hit.has('a')) {
+    const e = document.activeElement, box = dlgOpen ? $('#' + dlgOpen) : $('#home');
+    if (e && e !== document.body && box.contains(e) && root.classList.contains('gpn')) { if (!e.matches('input')) e.click(); } else gpGo('');
+  } else if (hit.has('b')) {
+    const back = dlgOpen && $('#' + dlgOpen + ' .shd [id$=Back]');
+    if (back) back.click(); else if (dlgOpen === 'sheet') $('#mPause').click(); else if (dlgOpen) closeDlg(); else if (loaded) $('#lastBtn').click();
+  } else if (hit.has('menu')) { if (dlgOpen === 'sheet') $('#mPause').click(); else if (dlgOpen) closeDlg(); else $('#hSet').click(); }
+  else if (dlgOpen === 'sheet' && (hit.has('l') || hit.has('r'))) {
+    const tb = [...document.querySelectorAll('[data-tab]')].map((b) => b.dataset.tab), i = tb.indexOf(menuTab) + (hit.has('r') ? 1 : -1);
+    if (tb[i]) { showTab(tb[i]); $('[data-pane=' + tb[i] + ']').scrollTop = 0; setTimeout(() => { if (menuTab === tb[i]) gpFocus([...$('[data-pane=' + tb[i] + ']').querySelectorAll('button')].find(gpVis)); }, 90); }
+  }
+}
+document.addEventListener('pointerdown', () => { root.classList.remove('gpn'); gpLast = performance.now(); }, true);
+document.addEventListener('keydown', () => { gpLast = performance.now(); }, true);
+// ---- Belegung
+function gpLabel(f, x) {
+  if (x[0] === 'b') { const i = +x.slice(1); return i < 12 ? GP_TXT[f][i] : i < 16 ? 'Steuerkreuz' : 'Taste ' + (i + 1); }
+  const i = +x.slice(1, -1), p = x.slice(-1) === '+'; return i > 3 ? 'Achse ' + (i + 1) + x.slice(-1) : (i < 2 ? 'linker' : 'rechter') + ' Stick ' + (i % 2 ? (p ? 'runter' : 'hoch') : (p ? 'rechts' : 'links'));
+}
+const gpKeys = (f, a) => Object.keys(gpMap(f)).filter((x) => gpMap(f)[x] === a);
+function gpAssign(f, act, x) {
+  const map = Object.assign({}, gpMap(f)), old = Object.keys(map).filter((k) => map[k] === act), was = map[x];
+  for (const k of old) delete map[k];
+  if (x) {
+    map[x] = act;
+    // Hatte die Taste schon eine Aufgabe, die sonst keine mehr hätte, tauschen beide die Plätze
+    if (was && was !== act && old.length && !Object.values(map).includes(was)) map[old[0]] = was;
+  }
+  cfg.gp[f] = map; saveCfg(); gpCap = ''; gpShow();
+}
+function gpShow() {
+  $('#gpInfo').textContent = gpName || 'Nicht verbunden';
+  if (dlgOpen !== 'gpDlg') return;
+  $('#gpTxt').textContent = gpName ? gpName + ' verbunden. Drücke eine Taste, um sie zu prüfen. Tippe auf eine Zeile, um sie zu ändern.' : 'Kein Controller verbunden. Kopple ihn in den Einstellungen deines Geräts unter Bluetooth und drücke dann hier eine beliebige Taste.';
+  document.querySelectorAll('[data-gp]').forEach((b) => {
+    const k = gpKeys(gpFam, b.dataset.gp), std = b.closest('.gpg').dataset.g === 'Richtungen';
+    b.querySelector('.rv').textContent = gpCap === b.dataset.gp ? 'Taste drücken …' : !k.length ? 'Nicht belegt' : std ? k.map((x) => gpLabel(gpFam, x).replace(/^(linker|rechter) Stick .*/, '$1 Stick')).join(', ').replace(/^\w/, (c) => c.toUpperCase()) : k.map((x) => gpLabel(gpFam, x)).join(', ');
+    b.setAttribute('aria-pressed', String(gpCap === b.dataset.gp));
+  });
+  $('#gpBar').classList.toggle('hid', !gpCap);
+  if (gpCap) $('#gpBarT').textContent = 'Drücke jetzt die Taste für „' + GP_ACT.flatMap((g) => g[1]).find((a) => a[0] === gpCap)[1] + '“.';
+  $('#gpRst').disabled = !cfg.gp[gpFam];
+}
+$('#gpList').innerHTML = GP_ACT.map(([g, l]) => '<h3>' + g + '</h3><div class="gpg" data-g="' + g + '">' + l.map(([a, n]) => '<button class="row" type="button" data-gp="' + a + '"' + (a === 'focus' ? ' data-nds' : '') + '><span>' + n + '</span><span class="rv"></span></button>').join('') + '</div>').join('');
+$('#gpList').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-gp]'); if (!b) return;
+  if (!gpName) { toast('Verbinde zuerst einen Controller und drücke eine Taste.', 2800); return; }
+  gpCap = gpCap === b.dataset.gp ? '' : b.dataset.gp; gpHold = new Set(gpPrev); gpShow();
+});
+$('#mGp').addEventListener('click', () => { gpCap = ''; openDlg('gpDlg'); gpShow(); });
+$('#gpBack').addEventListener('click', () => { gpCap = ''; openMenu(); showTab('steuerung'); });
+$('#gpDlg [data-close]').addEventListener('click', () => { gpCap = ''; });
+$('#gpNo').addEventListener('click', () => { gpCap = ''; gpShow(); });
+$('#gpClr').addEventListener('click', () => gpAssign(gpFam, gpCap, ''));
+$('#gpRst').addEventListener('click', () => { delete cfg.gp[gpFam]; saveCfg(); gpCap = ''; gpShow(); toast('Standardbelegung wiederhergestellt'); });
+$('#gpSwp').addEventListener('click', () => {
+  const sw = {a: 'b', b: 'a', x: 'y', y: 'x'}, map = Object.assign({}, gpMap(gpFam));
+  for (const k in map) map[k] = sw[map[k]] || map[k];
+  cfg.gp[gpFam] = map; saveCfg(); gpCap = ''; gpShow(); toast('A und B sowie X und Y getauscht');
+});
+
+// ---------- Display bleibt an ----------
+// Nur solange ein Spiel läuft. Nach 10 Minuten ohne Eingabe darf das Gerät wieder normal sperren.
+let wl = null, wlBusy = false, wlNext = 0;
+if (!('wakeLock' in navigator)) $('#awRow').classList.add('hid');
+async function wlCheck() {
+  if (!('wakeLock' in navigator)) return;
+  const t = performance.now(), want = cfg.awake !== false && loaded && !paused && !menuOpen && !homeOpen && !lid && !document.hidden && t - gpLast < 600000;
+  if (!want) { if (wl) { const w = wl; wl = null; w.release().catch(() => {}); } return; }
+  if (wl || wlBusy || t < wlNext) return;
+  wlBusy = true;
+  try { const w = await navigator.wakeLock.request('screen'); wl = w; w.addEventListener('release', () => { if (wl === w) wl = null; }); } catch (e) { wlNext = t + 15000; }
+  wlBusy = false;
+}
+setInterval(wlCheck, 1000);
 
 // export / import saves
 function safeFile(n) { return n.replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim() || 'Spielstand'; }
