@@ -5,10 +5,12 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 #include <mgba/core/blip_buf.h>
+#include <mgba/core/cheats.h>
 #include <mgba/core/core.h>
 #include <mgba/core/log.h>
 #include <mgba/core/serialize.h>
 #include <mgba/gba/core.h>
+#include <mgba/internal/gba/cheats.h>
 #include <mgba/internal/gba/gba.h>
 #include <mgba-util/vfs.h>
 #include <stdlib.h>
@@ -141,11 +143,79 @@ EXPORT(getSymbol) void* getSymbol(int id) {
 	if (id == 4) return shown;
 	if (id == 6) return audio;
 	if (id == 7 && core) return core->getMemoryBlock(core, REGION_WORKING_RAM, &n);
+	if (id == 8 && core) return core->getMemoryBlock(core, REGION_WORKING_IRAM, &n);
 	return NULL;
 }
 EXPORT(redraw) void redraw(void) { int i; for (i = 0; i < W * H; ++i) shown[i] = video[i] | 0xFF000000; }
 EXPORT(busWrite) void busWrite(uint32_t a, uint32_t v, int size) { if (!core) return; if (size == 4) core->rawWrite32(core, a, -1, v); else if (size == 2) core->rawWrite16(core, a, -1, v); else core->rawWrite8(core, a, -1, v); }
 EXPORT(busRead) uint32_t busRead(uint32_t a) { return core ? core->rawRead32(core, a, -1) : 0; }
+/* ---- Cheats: mGBA entschluesselt CodeBreaker, GameShark und Action Replay und wendet sie in jedem Bild an ---- */
+static char* cheatBuf;
+static struct mCheatSet* patchSet;
+EXPORT(cheatText) void* cheatText(size_t n) { free(cheatBuf); cheatBuf = calloc(1, n + 1); return cheatBuf; }
+static void dropSet(struct mCheatDevice* d, struct mCheatSet* s) {
+	s->enabled = false;
+	mCheatRefresh(d, s); /* nimmt Aenderungen am ROM zurueck */
+	mCheatRemoveSet(d, s);
+	mCheatSetDeinit(s);
+}
+EXPORT(cheatClear) void cheatClear(void) {
+	if (!core) return;
+	struct mCheatDevice* d = core->cheatDevice(core);
+	size_t n;
+	while ((n = mCheatSetsSize(&d->cheats))) dropSet(d, *mCheatSetsGetPointer(&d->cheats, n - 1));
+	patchSet = NULL;
+}
+static void addPatch(struct mCheatSet* s, uint32_t a, uint32_t v, int width) {
+	struct mCheatPatch* p = mCheatPatchListAppend(&s->romPatches);
+	memset(p, 0, sizeof(*p));
+	p->address = a; p->value = v; p->width = width; p->segment = -1;
+}
+/* "08123456:2000" aendert das ROM, das kann mGBA in dieser Schreibweise nicht von allein */
+static bool romLine(struct mCheatSet* s, const char* l) {
+	char* e;
+	uint32_t a = strtoul(l, &e, 16), v;
+	if (e != l + 8 || *e != ':' || a < 0x08000000 || a >= 0x0A000000) return false;
+	const char* b = e + 1;
+	v = strtoul(b, &e, 16);
+	int w = (int) (e - b) / 2;
+	if (*e || (w != 1 && w != 2 && w != 4) || (a & (w - 1))) return false;
+	addPatch(s, a, v, w);
+	return true;
+}
+/* type 0: Art erkennen, 10 + n: feste GameShark-Version; dry: nur pruefen. Ergebnis: gelesene Zeilen oder -1 */
+EXPORT(cheatAdd) int cheatAdd(int type, int dry) {
+	if (!core || !cheatBuf) return -1;
+	struct mCheatDevice* d = core->cheatDevice(core);
+	struct mCheatSet* s = d->createSet(d, NULL);
+	struct GBACheatSet* g = (struct GBACheatSet*) s;
+	int ok = 0, bad = 0;
+	if (type >= 10) GBACheatSetGameSharkVersion(g, type - 10);
+	char* l = cheatBuf;
+	while (*l) {
+		char* e = strchr(l, '\n');
+		if (e) *e = 0;
+		if (*l) { if (romLine(s, l) || mCheatAddLine(s, l, 0)) ++ok; else ++bad; }
+		if (!e) break;
+		l = e + 1;
+	}
+	if (g->incompleteCheat != (size_t) -1 || g->incompletePatch) ++bad;
+	for (size_t i = 0; i < mCheatPatchListSize(&s->romPatches); ++i) { /* mGBA laesst diese Felder offen */
+		struct mCheatPatch* p = mCheatPatchListGetPointer(&s->romPatches, i);
+		p->check = false; p->checkValue = 0; p->segment = -1;
+	}
+	if (!mCheatListSize(&s->list) && !mCheatPatchListSize(&s->romPatches) && !g->hook) ++bad;
+	if (bad || dry) { mCheatSetDeinit(s); return bad ? -1 : ok; }
+	mCheatAddSet(d, s);
+	return ok;
+}
+EXPORT(cheatPatch) void cheatPatch(uint32_t a, uint32_t v, int width) {
+	if (!core) return;
+	struct mCheatDevice* d = core->cheatDevice(core);
+	if (!patchSet) { patchSet = d->createSet(d, NULL); mCheatAddSet(d, patchSet); }
+	addPatch(patchSet, a, v, width);
+}
+
 EXPORT(heapEnd) size_t heapEnd(void) { return __builtin_wasm_memory_size(0) << 16; }
 
 const char* const gitCommit = "";
